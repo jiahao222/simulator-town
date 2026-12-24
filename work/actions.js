@@ -1,3 +1,4 @@
+import {yearBoundary} from './yearbook.js'
 import {initLand} from './subsistence.js'
 import {advancePrimitive} from './routine.js'
 import {apprenticeship,practiced,recordWork} from './experience.js'
@@ -331,7 +332,7 @@ export function startAction(t,raw){
   const cmd=normalizeAction(raw)
   if(cmd?.goal==='settle'&&seedCamp(t)){
     if(cmd.sandbox)t.knowledge.sandbox=true
-    if(cmd.realm){t.knowledge.realm=cmd.realm;initLand(t)}
+    if(cmd.realm){t.knowledge.realm=cmd.realm;initLand(t);yearBoundary(t,t.day)}
     return {ok:true,cmd,msg:t.knowledge.env.label}
   }
   if(cmd?.event&&beginEvent(t,cmd.event,cmd.source))
@@ -590,4 +591,3 @@ export function stepAction(t,p,dt,step){
  }
  nextStep(t,p)
 }
-

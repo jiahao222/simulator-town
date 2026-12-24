@@ -39,6 +39,7 @@ export function newSociety(seed){
 }
 export function dawnInfo(t){
  if(!t.society||t.level>0)return null
+ if(t.knowledge?.land?.practice)return {title:'就地摸索',goal:'觅食，寻找避风处',detail:'在尝试中积累经验',need:40,progress:clamp(t.build/40,0,1)}
  const step=t.society.dawn,a=DAWN_TASKS[step]
  if(!a)return null
  const last=DAWN_TASKS[step-1]?.need||0
@@ -46,6 +47,20 @@ export function dawnInfo(t){
 }
 export function advanceDawn(t){
  const s=t.society,task=DAWN_TASKS[s.dawn]
+ const a=t.knowledge?.land?.practice
+ if(a){
+  if(t.level||s.dawn>=3)return
+  // Cohesion affects settlement. It never grants a technique.
+  const stage=t.build>=40&&a.shelter?3:a.shelter?2:t.build>=8?1:0
+  if(stage<=s.dawn)return
+  s.dawn=stage;resize(t)
+  if(stage===3){
+   s.issue={id:++s.serial,era:0,opened:t.day,until:t.day+8};s.drive='free'
+   councilRecord(t,'dawn','有人开始在窝棚旁一起分食。',{dawn:3})
+  }
+  t.redistribute()
+  return
+ }
  if(t.level||!task||t.build+1e-8<task.need)return
  s.dawn++
  if(s.dawn===2)resize(t)
@@ -273,7 +288,7 @@ export function foundingPolicy(t){
   if(drive!=='free')return [DRIVES[drive][0],DRIVES[drive][2]]
   if(t.plan&&t.day-t.plan.start<3)return [t.plan.goal,t.plan.days[t.day-t.plan.start]]
   const weights=t.dry?[59,21,20,0]:t.wood<1?[44,35,21,0]:DRIVES.free[2]
-  return [DAWN_TASKS[dawn].goal,weights]
+  return [t.knowledge?.land?.practice?'觅食，寻找避风处':DAWN_TASKS[dawn].goal,weights]
  }
  if(t.food<mouths(t)*.53)return ['先让族人吃饱，再动工',[63,19,13,5]]
  if(t.plan&&t.day-t.plan.start<3)return null
@@ -381,7 +396,7 @@ export function milestone(t){
   t.add(n,null,'沿海商路')
  }
  resize(t)
- const msg=(l<5?'进入「'+ERAS[t.level]+'」':'街区扩建完成')+' · '+UNLOCKS[l]
+ const msg=(l<5?'进入「'+(t.stageName||ERAS[t.level])+'」':'街区扩建完成')+' · '+(l===4&&t.knowledge?.realm?.devotion?'王庭':UNLOCKS[l])
  councilRecord(t,'era',msg)
  t.emit(msg,5);t.redistribute()
 }
@@ -396,7 +411,7 @@ function rivalView(r){
 }
 export function socialSummary(t){
  const s=t.society,m=assembly(t)
- return {player:s.player,level:t.level,dawn:s.dawn,hauls:s.hauls,survival:dawnInfo(t),priority:s.drive,era:ERAS[t.level],since:s.since,housing:s.housing,trust:s.trust,practice:s.practice,foodRule:s.foodRule,
+ return {player:s.player,level:t.level,dawn:s.dawn,hauls:s.hauls,survival:dawnInfo(t),priority:s.drive,era:t.stageName||ERAS[t.level],since:s.since,housing:s.housing,trust:s.trust,practice:s.practice,foodRule:s.foodRule,
   faction:{...factionView(s.player),members:t.count,mood:s.mood||'家计安稳'},
   rivals:s.rivals.map(rivalView),
   milestones:conditions(t).map(([name,actual,need])=>({name,actual:Math.floor(actual*100)/100,need})),

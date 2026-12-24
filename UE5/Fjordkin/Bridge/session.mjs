@@ -44,7 +44,10 @@ export class Session {
   this.adapter=generate;this.fast=parseFrequency('medium',true);this.decisions=[];this.byDecision={};this.generatedEvents={};this.feed=new Opportunities()
   this.generate=generate?.onlyDecisions?null:generate;this.deepseek=controlsDeepSeek(this.generate);this.frequency=parseFrequency('medium');this.byCategory={};this.used=0;this.thinking=null
   this.t=new Tribe(seed,'origins');this.s=createStudy(seed,'origins')
-  for(const c of [{goal:'settle',source:'world',...(sandbox?{sandbox:true}:{}),...(realm?{realm:{rounds:true,...realm}}:{})},{goal:'story',source:'settlement',topic:'custom',plan:oath}]){
+  const primal=realm?.devotion||realm?.primal
+  const opening=[{goal:'settle',source:'world',...(sandbox?{sandbox:true}:{}),...(realm?{realm:{rounds:true,...realm,...(primal?{primal:true}:{})}}:{})}]
+  if(!primal)opening.push({goal:'story',source:'settlement',topic:'custom',plan:oath})
+  for(const c of opening){
    const r=issueAction(this.t,this.s,c)
    if(!r.ok)throw new Error(r.msg)
   }
@@ -608,7 +611,8 @@ export class Session {
   else if(verb==='accept'||verb==='return'){
    if(!this.t.pending){this.reject('火塘前还没有供品');return}
    this.pending={gift:verb==='accept',source:this.t.pending}
-   this.message=verb==='accept'?'接受供品，补充神力并提升上限':'将祭品分还各家'
+   const g=this.t.pending
+   this.message=verb==='accept'?'收下粮 '+g.food+'、柴 '+g.wood+' · 神力 +'+Math.min(g.gain,this.t.cap+g.inc-this.t.power)+' · 上限 +'+g.inc:'将祭品分还各家'
   }
   else if(verb==='idea')void this.inspire(id)
   else if(verb==='select'){

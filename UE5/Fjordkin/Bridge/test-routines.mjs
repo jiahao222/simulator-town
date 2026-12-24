@@ -39,7 +39,8 @@ for(const a of Object.values(compiled)){
  p.x=-.22;p.y=.33
  tick(0);assert.equal(p.round.index,0);assert.equal(p.round.picked,before)
  until(3)
- const load=p.round.picked
+ const load=p.round.picked,site=t.knowledge.land.sites[p.round.source.id]
+ const reserve=()=>(site.seed||0)+(site.shed||0),beforeStore=reserve()
  assert(load>before&&p.carry)
  p.job=2
  for(let i=0;i<12;i++)tick(0)
@@ -51,7 +52,7 @@ for(const a of Object.values(compiled)){
  assert.equal(j.food,0);assert.equal(p.round.index,3)
  until(4)
  for(let i=0;i<16;i++)tick()
- assert(!p.round&&!p.carry);assert.equal(j.food,load);assert.equal(t.knowledge.deliveries.food,1)
+ assert(!p.round&&!p.carry);assert(j.food>0);assert(Math.abs(j.food+reserve()-beforeStore-load)<1e-9,'Food delivered + seed held back + spilled must equal cargo');assert.equal(t.knowledge.deliveries.food,1)
 }
 {
  const s=make(763),t=s.t

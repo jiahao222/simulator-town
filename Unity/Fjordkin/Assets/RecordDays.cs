@@ -61,6 +61,20 @@ public sealed partial class FjordGame {
         trace?.WriteLine("frame,id,clip,x,z,yaw,gaze,step,offset,phase,gap,hand");
         int total=scout?6:detail?(int)Option("-fjord-ticks",80)*samples:1800;
         for(int k=0;k<begin;k++)Apply(game.Step(.15873016f),.15873016f);
+        if(detail&&Array.IndexOf(args,"-fjord-offering")>=0){
+            for(int k=0;!F.hands.offer&&k<11000;k++)game.Step(.15873016f);
+            if(!F.hands.offer||F.power!=0)throw new Exception("Expected an unfunded village with a real offering");
+            Apply(game.Step(verb:"accept"));
+            Apply(game.Step(verb:"ok"));
+            int before=F.power;
+            var line=Array.IndexOf(args,"-fjord-fauna")>=0?"放生两只赤狐":"世界将降下大雨";
+            Apply(game.Step(verb:"utterance",id:line,path:new[]{new Spot{x=-342,y=308}}));
+            if(!F.pending||F.cost<=0||F.power!=before)throw new Exception("Expected a priced preview");
+            int price=F.cost;
+            Apply(game.Step(verb:"ok"));
+            if(F.power!=before-price)throw new Exception("Wrong balance");
+            Debug.Log("FJORD_SACRIFICE day="+F.day+" gain="+before+" spent="+price+" left="+F.power+" rain="+F.hands.climate.rain);
+        }
         float span=samples/63f;
         for(int i=0;i<total;i++){
             int n=scout?(i==0?125:0):i%samples==0?1:0;

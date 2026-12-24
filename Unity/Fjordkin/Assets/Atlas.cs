@@ -66,6 +66,7 @@ public sealed class Atlas {
         return h;
     }
     static Vector3 OnGlobe(Vector3 n,float elevation)=>Core+n*(Radius-4+Mathf.Max(0,elevation));
+    public static bool IsLand(Vector3 p)=>p.sqrMagnitude<12*12||Elevation(Normal(p))>.15f;
     public static Vector3 Ground(Vector3 map){
         if(map.x*map.x+map.z*map.z<13*13)return new Vector3(map.x,0,map.z);
         var n=Normal(map);

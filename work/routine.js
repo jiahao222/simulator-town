@@ -25,7 +25,10 @@ export function workStores(t){
  return racks.map((rack,i)=>{
   const site=t.jobSites[i],key=site.join(',')
   if(!patches.has(key))patches.set(key,formation(...site,6,.034).map(p=>co(patch(p,i))))
-  return {...co(rack),id:resources[i],amount:t[resources[i]],patches:patches.get(key)}
+  const a=t.knowledge?.land
+  const remaining=i?t.forest:a?a.sites.berry.stock:10
+  const planted=!i&&a?a.used:0,ripe=!i&&a?a.sites.oat.ripe+a.sites.pea.ripe:0
+  return {...co(rack),id:resources[i],amount:t[resources[i]],remaining,planted,ripe,lastFood:a?.practice?.cargo||'berry',patches:patches.get(key)}
  })
 }
 function begin(t,p){

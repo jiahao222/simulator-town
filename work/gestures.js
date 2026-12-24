@@ -166,10 +166,10 @@ export function laborPose(t,p){
    if(Math.hypot(p.x-at[0],p.y-at[1])>.005)return {clip:q.cargo?'Carry':'Walk',task:q.cargo?'回到存放处':'回到采集地',atom:'move',prop:q.cargo?prop:'',look:look(at)}
   }
   const target=home?{look:look(q.index===4?racks[q.job]:q.bush)}:{}
-  const base={atom:s.op,phase:clamp(q.progress),material:mat||'',skill:s.skill??-1}
+  const base={atom:s.op,phase:clamp(q.progress),material:t.knowledge?.land?.practice&&q.source?.id?(q.source.mode==='hunt'?'meat':q.source.id):mat||'',skill:s.skill??-1}
   if(s.op==='move')return {...base,clip:loaded?'Carry':'Walk',prop:loaded?prop:'',
-   ...(home?{task:loaded?wood?'把柴捆带回营地':'把食物带回营地':wood?'寻找枝材':q.source?activity(q.source):'前往采集地'}:{})}
-  if(s.op==='take'&&q.source?.mode==='sow')return {...base,...target,clip:'Kneel',prop:'',task:'覆土'}
+   ...(home?{task:loaded?wood?'把柴捆带回营地':q.source?.mode==='hunt'?'带回'+q.source.name:'把食物带回营地':wood?'寻找枝材':q.source?activity(q.source):'前往采集地'}:{})}
+  if(s.op==='take'&&['sow','test'].includes(q.source?.mode))return {...base,...target,clip:'Kneel',prop:'',task:'覆土'}
   if(s.op==='take'||s.op==='load'||s.op==='equip'||s.op==='deliver'&&loaded){
    const down=s.op==='deliver'
    return {...base,...target,clip:down?'SetDown':'Lift',prop,timed:true,
@@ -178,7 +178,7 @@ export function laborPose(t,p){
   if(s.op==='skill'){
    if(q.goal==='water'||q.steps[q.index-1]?.to==='spring')return {}
    if(q.source){
-    const clip=q.source.mode==='hunt'?(q.progress<.43?'Watch':'Gather'):q.source.mode==='search'?'Watch':q.source.mode==='sow'?'Kneel':q.progress>.81?'Examine':'Pluck'
+    const clip=q.source.mode==='hunt'?(q.progress<.48?'Watch':q.progress<.84?'Strike':'Kneel'):['search','scout'].includes(q.source.mode)?'Watch':q.source.mode==='inspect'?'Examine':['sow','test'].includes(q.source.mode)?'Kneel':q.progress>.81?'Examine':'Pluck'
     return {...base,...target,clip,prop:'',task:activity(q.source),material:q.source.name}
    }
    if(q.goal==='learn')return {...base,clip:'Watch'}
@@ -195,6 +195,7 @@ export function laborPose(t,p){
  if(p.walk||p.carry)return {atom:'move'}
  if(p.job===2){
   if(t.wood<.01&&!t.society?.expansion&&!t.sanctum.queue?.length)return {clip:'Watch',atom:'observe',task:'等候送柴',look:look(racks[1])}
+  if(t.knowledge?.land?.practice&&t.wild)return {atom:'skill',skill:2,...(p.handwork?.until>t.time?p.handwork:{material:'wood',task:'摆弄枯枝',clip:'Gather'})}
   const phase=t.society?.dawn
   return {atom:'skill',skill:2,clip:phase===0?'Tend':phase===2?'Strike':t.sanctum.smith===p.i?'Weave':'Bind',
    material:phase===2?'stone':'wood'}

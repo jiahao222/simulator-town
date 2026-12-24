@@ -41,8 +41,9 @@ export const recipes=[
  ...['camp','invention','faith','custom','event','auto'].map((arg,i)=>rule('ask-'+arg,
     ['聚落','发明','信仰','习俗','环境','倾听'][i],'forum','observe propose','idea',arg))
 ]
-const titles={sky:'神迹',world:'世界',council:'商议',ground:'土地'}
+const titles={favor:'赐福',storm:'灾难',sky:'神迹',world:'世界',council:'商议',ground:'土地'}
 const pages={
+ favor:['exposed','growable','passable','drawable'],storm:['conductive'],
  sky:['exposed','conductive','growable','passable','drawable','social','observer','archive'],
  world:['clock','observerView','settlement','altar'],
  council:['forum','altar','archive']
@@ -137,6 +138,12 @@ export class Interaction {
    if(f.held||this.aim)return [{key:'cancel',label:'撤销',verb:'cancel',ops:['cancel']}]
    const obj=this.getTarget(items)
    if(!obj)return []
+   const primal=s.t.knowledge.realm?.primal
+   if(primal&&obj.id==='sky')return [
+    {key:'favor',label:'赐福',hint:'滋养万物',verb:'page',arg:'favor',ops:['inspect']},
+    {key:'oracle',label:'神谕',hint:'传达意愿 · 1 神力',verb:'local',arg:'oracle',ops:['inspect']},
+    {key:'storm',label:'灾难',hint:'改变环境',verb:'page',arg:'storm',ops:['inspect']}
+   ]
    if(obj.id==='fauna'||obj.id==='fauna2'){
     const second=obj.id==='fauna2'
     const choices=Object.entries(animals).slice(second?5:0,second?10:5).map(([key,v])=>({key:'species-'+key,label:v.name,verb:'species',arg:key,ops:['introduce'],hint:'本地 '+s.t.knowledge.land.sites[key].stock+' 只'}))
@@ -148,12 +155,19 @@ export class Interaction {
     return [...[1,2,4,8].map(n=>({key:'release-'+n,label:n+' 只',hint:s.t.knowledge.sandbox?'放生':rate*n+' 神力',verb:'introduce',arg:this.animal+'.'+n,ops:['introduce']})),{key:'back',label:'返回',verb:'page',arg:'fauna',ops:['inspect']}]
    }
    // Engine authority tags and invented material tags have separate namespaces.
-   const list=actionsFor(obj.id?.startsWith('art-')?['craft','altar']:obj.tags).map(r=>({...r}))
+   let list=actionsFor(obj.id?.startsWith('art-')?['craft','altar']:obj.tags).map(r=>({...r}))
+   if(primal){
+    list=list.filter(e=>!['ask-auto','ask-camp','ask-event','ask-faith','craft','summon','assemble','think','invent','recorded','collect','supply','water','fuel','forage','gather','camp','faith'].includes(e.key))
+    if(obj.id==='favor'||obj.id==='storm')list.push({key:'back',label:'返回',verb:'page',arg:'sky',ops:['inspect']})
+    if(obj.id==='ground'&&!list.some(e=>e.key==='world'))list.push({key:'world',label:'世界',verb:'page',arg:'world',ops:['inspect']})
+   }
    if(obj.id==='ground'&&s.t.knowledge.land)list.unshift({key:'fauna',label:'赐福',hint:'放生动物',verb:'page',arg:'fauna',ops:['introduce']})
    const derived=programs(s.t,obj)
    if(derived.length)list.unshift(...derived)
-   if(obj.tags.includes('archive'))list.splice(1,0,{...recipes.find(r=>r.key==='recorded')})
+   if(!primal&&obj.tags.includes('archive'))list.splice(1,0,{...recipes.find(r=>r.key==='recorded')})
    for(const entry of list){
+     if(entry.key==='accept'&&f.hands.offering)entry.hint='神力 +'+f.hands.offering.gain
+     if(entry.key==='return'&&f.hands.offering)entry.hint='粮 '+f.hands.offering.food+' · 柴 '+f.hands.offering.wood
      if(entry.key==='pause'&&s.paused)entry.label='继续'
      if(entry.key==='speed')entry.label=s.speed===1?'快进':'常速'
      if(entry.verb==='idea')entry.hint=f.ai.enabled?'已请求 '+f.ai.used+' 次':'未连接模型'

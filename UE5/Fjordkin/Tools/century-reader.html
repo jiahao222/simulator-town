@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>海还在那里 · 白鹿部族百年纪</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f0e5;color:#1a3435;font:15px/1.72 "Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:38px 42px 75px}h1,h2,h3,.quote,em{font-family:"STSong","Songti SC","SimSun",serif}
+header,nav,.row,.split,.tags{display:flex;align-items:center;justify-content:space-between;gap:12px}header{letter-spacing:.18em;font-size:12px;padding:0 0 14px;border-bottom:3px double #576861}
+.intro{position:relative;overflow:hidden;padding:44px 0 38px;border-bottom:1px solid #819189}.intro svg{position:absolute;right:0;top:6%;width:48%;height:94%}
+h1{font-size:clamp(40px,6vw,76px);margin:0 0 14px;line-height:1.3;letter-spacing:.11em}h2{font-size:28px;margin:0 0 10px}h3{font-size:21px;margin:22px 0 10px}
+p{margin:6px 0 14px}.quote{font-size:19px;letter-spacing:.07em}.intro p{max-width:49%}small,.muted,footer{font-size:13px;color:#52655e}.label{color:#994a2c;letter-spacing:.11em;font-size:13px;font-weight:bold}
+nav{padding:20px 0 0;flex-wrap:wrap}button,select{font:inherit;background:none;color:inherit;border:1px solid #819189;padding:5px 12px;border-radius:2px;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:#203f40;color:#fff}button:disabled{opacity:.37}button:focus-visible,input:focus-visible{outline:2px solid #a54828;outline-offset:2px}
+.tags{flex-wrap:wrap;justify-content:flex-start;gap:6px}.tags button{font-size:13px;border-color:transparent}
+#graph{display:block;width:100%;height:171px;cursor:crosshair;touch-action:pan-y}input{width:100%;accent-color:#92422a;cursor:pointer;margin:0}
+.curves{font-size:13px;display:flex;gap:25px;flex-wrap:wrap}.curves b{padding-left:10px;border-left:12px solid var(--c)}
+.row{padding:4px 0}.split{align-items:flex-start;gap:40px;margin:23px 0 0;padding:23px 0;border-top:1px solid #8a9686}
+article{flex:1;min-width:0}article:first-child{flex:1.12}.story{font-size:17px;line-height:1.92;font-family:"SimSun",serif}
+em{font-style:normal;font-size:29px}.cells{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 8px}.cells div{border-top:2px solid #657568;padding:9px 2px 2px}.cells span{display:block;font-size:12px;color:#52655e}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:5px;border-bottom:1px solid #c4c6b9;white-space:nowrap}th{font-weight:400;color:#52655e}td:first-child,th:first-child{text-align:left}td.low{color:#a34125;font-weight:bold}#personal{border-left:2px solid #9c5730;padding-left:16px}
+footer{border-top:3px double #7c877c;padding-top:16px}#people{max-width:55%}#date{min-width:104px;text-align:center;font-size:20px}
+@media(max-width:740px){main{padding:20px 15px 40px}.intro{padding:24px 0 6px}.intro svg{position:relative;width:100%;height:122px}.intro p{max-width:100%}.split{display:block;padding:16px 0}.curves{gap:10px}article+article{margin-top:22px}h2{font-size:24px}header{font-size:11px;letter-spacing:.05em}.tags{gap:0}.tags button{padding:6px 9px}#graph{height:140px}table{font-size:13px}th,td{padding:4px 2px}}
+</style>
+<main>
+<header><span>霜湾　／　白鹿部族百年纪</span><span>种子 71　·　卷二</span></header>
+<section class="intro">
+<h1>海还在那里</h1><div class="quote">「海的那边是应许之地。」</div>
+<p>第一日，八个人听见了这句话。那时还没有火，也没有挡风的窝棚。百年后，三十五个人仍住在原来的岸上。</p>
+<svg id="sea" viewBox="0 0 462 196" aria-hidden="true">
+<circle cx="324" cy="65" r="38" fill="#b75835"/>
+<path fill="#8b9f96" d="M4 107L77 79 122 88 176 60 220 91 253 86 312 103 379 87 432 95 462 87V110H0Z"/>
+<path fill="#385a56" d="M0 91L45 99 73 92 100 101 149 88 169 98 188 98 205 104 236 106 278 112 334 111 393 92 434 93 462 76V114H0Z"/>
+<g id="tide" fill="none" stroke="#365851" stroke-width="1.2"></g>
+<path d="M160 30l8 4 10-6m21 18l6 2 6-4m-74 8l6 2 6-4" fill="none" stroke="#18352f" stroke-width="1.6"/>
+</svg></section>
+<nav><div class="row"><button id="prev" aria-label="上一年">←</button><strong id="date"></strong><button id="next" aria-label="下一年">→</button></div><div class="tags" id="milestones"></div></nav>
+<svg id="graph" viewBox="0 0 1000 173" preserveAspectRatio="none" role="img" aria-label="三次推演每年年末人口曲线"></svg>
+<input id="slider" aria-label="选择年份" min="1" max="100" value="1" type="range">
+<div class="row muted"><span>第 1 年</span><span>拖动或按左右键逐年查看</span><span>第 100 年</span></div>
+<div class="curves" id="legend"></div>
+<section class="split">
+<article><div class="label" id="stage"></div><h2 id="headline" aria-live="polite"></h2><p class="story" id="entry"></p>
+<div class="cells" id="figures"></div><div id="hunts"></div>
+<h3>营地粮账</h3>
+<table><thead><tr><th>日</th><th>归仓</th><th>食用</th><th>日末存粮</th><th>人口</th></tr></thead><tbody id="daily"></tbody></table>
+<small id="ledger"></small></article>
+<article><div class="row"><span class="label">族人手记</span><select id="people" aria-label="本年族人"></select></div><div id="personal"></div>
+<h3>猎场与林地</h3><div id="stocks"></div><small>取本年末日的本地存量。猎物按只计算，采集物和粮仓按游戏口粮份数计算。</small>
+</article></section>
+<section class="split"><article><div class="label">百年回望　／　海岸</div><h3>一张没有下水的筏</h3>
+<p>第八十九日，有人拿来六份枝材、两份芦苇、一份鹿皮。按这张图纸做出的木筏通过了耐久、稳定和续航检查，唯独缺少一项数值。</p>
+<p>图纸上写着「浮力 1 级」，两公里试航要知道它能否承载 76 千克。两种单位没有换算依据，程序按缺少承载量处理。没有下水，也没有测到实际浮力。</p>
+</article><article><div class="label">百年回望　／　腹地</div><h3>先有嫩芽，后有田</h3>
+<p>伊芙先看到野燕麦发芽。把种子埋回土里的人是罗恩，把第一批收成带回营地的人是莉芙。第 44 日，哈拉尔在旁模仿，才学会这门手艺。</p>
+<p>百年间共出猎 176 次，猎获 81 只。耕作贡献了约 84% 的入仓食物。有 86 天出现过分粮不足，本局无人饿死。无神谕的本地推演则以聚落消亡告终。</p></article></section>
+<footer>每年折算为四个模拟日，每日运行 180 次结算。本卷将神谕作为实验的开局条件，此后没有追加神迹。正式新局遵守献祭规则。主线由 DeepSeek 1214 参与部分研究提案，包含复用的历史回复。邻族全程使用本地规则。图中的另外两次推演沿用种子，供观察分岔，单个种子不足以归因。三份存档均已重放核对人口。叙述根据记录整理，人物引语取自对应的模型回复。体力和热量是游戏量值。</footer>
+</main>
+<script>
+const archive=/*ARCHIVE*/
+const $=id=>document.getElementById(id),fmt=n=>Number(n.toFixed(2)).toLocaleString('zh-CN')
+const chapters={
+ 1:['尚无火种','莉芙听完，想的是先拾些树枝。第三日，艾达发现大叶能挡风，伊芙见到散落的野燕麦冒了芽。那一日，谁也没有把种子埋回土里。'],
+ 2:['一片锋利的石头','芬恩的手掌被尖石划破。隔日，他敲出了能割开兽皮的石片。到第八日，罗恩才把眼前的穗子和从前见过的芽联系起来。'],
+ 3:['挡风处的第一簇火','第九日，艾达搭起窝棚，莉芙在旁学了去。次日艾达没能引燃枯枝。又过两日，芬恩成功生了火。'],
+ 4:['把粮食留在土里','第十六日，罗恩从带回来的野燕麦中分出 0.18 份，试着埋进土里。谁也不知道，少吃的这一口能不能长回来。'],
+ 5:['一人回看，一人带回','第二十日，罗恩重返埋种处，确认自己的尝试有了结果。把第一批试种所得带回营地的人是莉芙。'],
+ 7:['再种一次','第二十五日，罗恩开始复种野燕麦。会做这件事的人还不多，四周依旧有人采果、追猎。'],
+ 10:['另一种果实','第三十九日，罗恩第一次试埋野豌豆。掌握野燕麦的经验，没有使他立刻知道该怎样对待豆荚。'],
+ 11:['近旁的人','第四十三日，罗恩回来验看野豌豆。隔日，哈拉尔在近旁学到的却是野燕麦的种法。'],
+ 14:['豆荚的后代','第五十三日，野豌豆有了第一次复种的记录。妮娅在一旁看着，也学会了。'],
+ 23:['岸上验筏','第八十九日，族人拿出木筏，打算试走两公里。筏上能载多少重量还说不清，于是行程搁下了。'],
+ 59:['五十二人','这一年，白鹿部族第一次达到五十二人。往后人丁消长，再也没有超过这个数。'],
+ 100:['仍在此岸','百年过去，村落已有田地。灰烬与霜湾仍在交战。白鹿留下三十五人，仍在海的这一边。']
+}
+const palette=['#194f4c','#ad6c34','#899a92'],names=['神谕与研究提案','神谕与本地推演','无神谕的本地推演']
+let year=1
+const pos=i=>8+i*984/99,ht=n=>166-150*n/Math.max(...archive.curves.flat())
+function wave(i){
+ let path=''
+ for(let k=0;k<=116;k++){
+  const x=k*4,y=118+i*5.2+Math.sin(k*.22+i*.34)*2.35+Math.cos(k*.057-i*.5)*2.6
+  path+=(k===0||Math.abs(x-321)<Math.max(0,26-i*1.4)*Math.abs(Math.sin(i*.83))?'M':'L')+x+' '+y.toFixed(1)
+ }
+ return '<path d="'+path+'" opacity="'+(1-i*.038)+'"/>'
+}
+$('tide').innerHTML=Array.from({length:14},(_,i)=>wave(i)).join('')
+const path=archive.curves.map((a,j)=>'<path d="M'+a.map((n,i)=>pos(i)+','+ht(n)).join(' L')+'" fill="none" stroke="'+palette[j]+'" stroke-width="'+(j?1.7:3.5)+'" vector-effect="non-scaling-stroke"/>').reverse().join('')
+function show(n){
+ year=Math.max(1,Math.min(100,Math.round(n)));const i=year-1,y=archive.years[i],a=y.land,f=y.food
+ $('slider').value=year;$('date').textContent='第 '+year+' 年';$('prev').disabled=i===0;$('next').disabled=i===99
+ for(const b of $('milestones').children)b.setAttribute('aria-pressed',+b.value===year)
+ $('graph').innerHTML=[0,20,40,60,80].map(n=>'<path d="M8 '+ht(n)+'h984" stroke="#cbd0c1"/>').join('')+path+'<path d="M'+pos(i)+' 3v164" stroke="#994a2c" stroke-dasharray="4 3"/>'+archive.curves.map((c,j)=>'<circle cx="'+pos(i)+'" cy="'+ht(c[i])+'" r="5" fill="'+palette[j]+'"/>').join('')
+ $('legend').innerHTML=names.map((n,j)=>'<b style="--c:'+palette[j]+'">'+n+'　'+archive.curves[j][i]+' 人</b>').join('')
+ $('stage').textContent=y.stage+'　·　第 '+y.days[0].day+' 至 '+y.days[3].day+' 日'
+ $('headline').textContent=chapters[year]?.[0]||y.text
+ $('entry').textContent=chapters[year]?.[1]||('年初仓存 '+fmt(f.opening)+' 份，年中入仓 '+fmt(f.harvest)+' 份。'+(f.looted?'有 '+fmt(f.looted)+' 份被掠走。':'')+'年末剩下 '+fmt(f.closing)+' 份。')
+ $('figures').innerHTML=[['采集入仓',a.wild],['猎物入仓',a.meat],['耕作入仓',a.crop]].map(([k,v])=>'<div><span>'+k+' · 份</span><em>'+fmt(v)+'</em></div>').join('')
+ $('hunts').textContent='出猎 '+a.hunts+' 次，猎获 '+a.kills+' 只。播种 '+a.sown+' 次。'
+ $('daily').innerHTML=y.days.map(d=>'<tr><td>'+d.day+'</td><td>'+fmt(d.harvested)+'</td><td>'+fmt(d.eaten)+'</td><td class="'+(d.endingFood===0?'low':'')+'">'+fmt(d.endingFood)+'</td><td>'+d.population+'</td></tr>').join('')
+ $('ledger').textContent='本年共消耗 '+fmt(f.consumed)+' 份。途中洒落与留种单独记账。'
+ const keep=$('people').value
+ $('people').replaceChildren(...y.residents.map(([name])=>new Option(name,name)))
+ if(y.residents.some(r=>r[0]===keep))$('people').value=keep
+ else if(year===1)$('people').value='莉芙 · 008'
+ person()
+ const d=y.days[3]
+ $('stocks').innerHTML=[['林莓','野燕麦','野豌豆'],['野兔','狍鹿','野猪']].map((row,j)=>'<div class="cells">'+row.map((item,k)=>'<div><span>'+item+'</span><em>'+fmt(d.stocks[['berry','oat','pea','hare','roe','boar'][j*3+k]])+'</em></div>').join('')+'</div>').join('')
+}
+function person(){
+ const r=archive.years[year-1].residents[$('people').selectedIndex],panel=$('personal')
+ panel.replaceChildren()
+ if(!r){panel.textContent='该年没有可查的个人记录。';return}
+ const [name,age,day,kg,steps,eat,burn,hunt,fatigue,thought]=r
+ for(const [tag,t] of [['h3',name+'　'+age+' 岁'],['p',thought?'「'+thought+'」':'狩猎熟练度 '+fmt(hunt)+'　疲劳 '+fmt(fatigue)],['div','体重 '+fmt(kg)+' kg　行走 '+steps+' 步'],['div','摄入 '+fmt(eat)+' kcal　消耗 '+fmt(burn)+' kcal'],['small','第 '+day+' 日个人记录，取该年最后一次结算。']]){
+  const el=document.createElement(tag);el.textContent=t;panel.append(el)
+ }
+}
+for(const [n,label] of [[1,'神谕'],[3,'取火'],[4,'试埋'],[5,'初收'],[7,'复种'],[11,'模仿'],[23,'验筏'],[59,'鼎盛'],[100,'终卷']]){
+ const b=document.createElement('button');b.value=n;b.textContent=label;b.onclick=()=>show(n);$('milestones').append(b)
+}
+$('graph').onclick=e=>{const r=$('graph').getBoundingClientRect();show(1+((e.clientX-r.left)/r.width*1000-8)*99/984)}
+$('people').onchange=person;$('slider').oninput=e=>show(+e.target.value)
+$('prev').onclick=()=>show(year-1);$('next').onclick=()=>show(year+1)
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.key==='ArrowLeft')show(year-1);if(e.key==='ArrowRight')show(year+1)})
+show(1)
+</script></html>

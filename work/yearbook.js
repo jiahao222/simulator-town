@@ -61,9 +61,13 @@ export function yearBoundary(t,day){
    const person=e.actor?.split('·')[0].trim()||'族人'
    if(k.land.first[e.op+':'+e.id]?.day!==e.day)continue
    if(e.op==='observe')add(94,'生计',person+'见散落的'+e.name+'出了芽')
+   if(e.op==='notice')add(94,'生计',person+'回到先前见芽的地方，那里结出了'+e.name)
+   if(e.op==='trial')add(96,'试验',person+'拾了几粒'+e.name+'，照着先前看见的样子埋进土里')
+   if(e.op==='verified')add(103,'技艺',person+'回到埋种处，认出了亲手埋下的'+e.name)
+   if(e.op==='loss')add(95,'试验',person+'扒开泥土，没找到先前埋下的'+e.name)
    if(e.op==='sow')add(97,'生计',person+'把留下的'+e.name+'种进土里')
    if(e.op==='failure')add(95,'生计','先前播下的'+e.name+'，这一批未能结实')
-   if(e.op==='reap')add(101,'生计',person+'把第一批亲手种出的'+e.name+'带回了营地')
+   if(e.op==='reap')add(101,'生计',person+'把第一批'+(k.land.practice?'试种所得的':'亲手种出的')+e.name+'带回了营地')
    if(e.op==='eatSeed')add(95,'生计','口粮将尽，族人吃掉了留种的'+e.name)
    if(e.op==='hunt')add(76,'生计',person+'猎得一头'+e.name)
   }
@@ -83,7 +87,7 @@ export function yearBoundary(t,day){
   add(86,'生计','营地附近的'+names.join('、')+'一度绝迹')
  }
  if(food.shortDays)add(93,'口粮','有'+food.shortDays+'日，营地的口粮不够众人分食')
- if(k.directive?.day>=first&&k.directive.day<=t.day)add(110,'神谕','族人在火塘边听见神谕「'+k.directive.text+'」')
+ if(k.directive?.day>=first&&k.directive.day<=t.day)add(110,'神谕',(k.land?.practice?'人群听见神谕「':'族人在火塘边听见神谕「')+k.directive.text+'」')
  if(k.directive?.intent?.day>=first&&k.directive.intent.day<=t.day)add(104,'议论',(t.family?.journals?.[k.directive.intent.who]?.name?.split('·')[0].trim()||'一位族人')+'第一次说出远行的打算「'+k.directive.intent.line+'」')
  // Dialogue outcomes are evidence of disagreement, never a new law.
  const moments=k.chronicle?.threads?.filter(x=>x.updated>=first)||[]

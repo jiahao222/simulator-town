@@ -15,8 +15,8 @@ import {floated,voyage,wear,roll} from './checks.js'
 export const interests=['自由']
 export const motives=compiled
 export function realmOptions(r){
- return r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>k==='radius'||k==='focus'||k==='rounds'||k==='devotion')&&
-  (r.devotion===undefined||r.devotion===true)&&(r.rounds===undefined||typeof r.rounds==='boolean')&&(r.focus===undefined||Number.isInteger(r.focus)&&r.focus>=0&&r.focus<=4)&&[84,128,216,352].includes(r.radius)?{radius:r.radius,focus:0,...(r.devotion?{devotion:true}:{}),...(r.rounds?{rounds:true}:{})}:null
+ return r&&typeof r==='object'&&!Array.isArray(r)&&Object.keys(r).every(k=>k==='radius'||k==='focus'||k==='rounds'||k==='devotion'||k==='primal')&&
+  (r.primal===undefined||r.primal===true)&&(r.devotion===undefined||r.devotion===true)&&(r.rounds===undefined||typeof r.rounds==='boolean')&&(r.focus===undefined||Number.isInteger(r.focus)&&r.focus>=0&&r.focus<=4)&&[84,128,216,352].includes(r.radius)?{radius:r.radius,focus:0,...(r.primal?{primal:true}:{}),...(r.devotion?{devotion:true}:{}),...(r.rounds?{rounds:true}:{})}:null
 }
 export const longShip=floated
 function bearing(t){return (216+t.seed%69)*Math.PI/180}

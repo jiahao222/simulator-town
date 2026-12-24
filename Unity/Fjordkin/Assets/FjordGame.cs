@@ -182,7 +182,7 @@ public sealed partial class FjordGame : MonoBehaviour {
         Frame next=game.Step(0,verb,id,points);
         Apply(next);
         if(verb=="focus" && next.selected==id)
-            ui.Tell(isXR?"A 预览赐福，选「取水」安排工作。X 暂停，Y 变速。":"Enter 预览赐福，点「取水」安排工作，Esc 取消。",3);
+            ui.Tell(isXR?"A 预览赐福，X 暂停，Y 变速。":"Enter 预览赐福，Esc 取消。",3);
         else if(verb!="focus"&&verb!="use" || next.feedback!=""||next.pending||next.menu.Length==0)ui.Tell(next.message,3);
         else ui.Tell("",0);
         Debug.Log("FJORD_ACTION "+verb+" day="+F.day+" selected="+F.selected+" result="+next.feedback+" pending="+F.pending);
@@ -195,6 +195,12 @@ public sealed partial class FjordGame : MonoBehaviour {
         }
     }
     void Apply(Frame next,float span=0){
+        if(next.placing&&next.center!=null&&!Atlas.IsLand(next.center.At())){
+            next=game.Step(verb:"cancel");
+            next.message="这里是水面，请把陆生动物放在岸上";
+            next.feedback="reject";
+            ui.Tell(next.message,4);
+        }
         view.UpdateState(next,impact,span);
         if(next.outbound!=null&&next.outbound.id>nonce&&!string.IsNullOrEmpty(next.outbound.body)){
             nonce=next.outbound.id;
@@ -240,6 +246,7 @@ public sealed partial class FjordGame : MonoBehaviour {
         var entry=F.menu[i];
         Debug.Log("FJORD_CONTROL "+F.focus+" "+entry.key);
         Act("use",entry.key);
+        if(F.local=="oracle")ui.Tell(isXR?"按住左扳机，以「神谕」开头说出愿望":"按住 V 或 Ctrl + V，以「神谕」开头说出愿望",6);
         if(F.local=="globe")Travel(view.Globe);
         if(F.local=="report"){
             try{
@@ -329,7 +336,7 @@ public sealed partial class FjordGame : MonoBehaviour {
             scale*=Mathf.Exp(Mathf.Clamp(mouse?.scroll.ReadValue().y??0,-1,1)*.12f);
             spin+=(kb?.qKey.isPressed==true?-1:kb?.eKey.isPressed==true?1:0)*dt*55;
             if(mouse?.middleButton.isPressed==true)spin-=mouse.delta.ReadValue().x*.24f;
-            if(!setup&&kb?.rKey.wasPressedThisFrame==true&&!F.pending)Act("recorded");
+            if(!setup&&!F.hands.climate.primal&&kb?.rKey.wasPressedThisFrame==true&&!F.pending)Act("recorded");
             if(!setup&&kb?.iKey.wasPressedThisFrame==true&&!F.pending)ReadPlan();
             if(!setup&&kb?.mKey.wasPressedThisFrame==true)Travel(view.Globe);
             if(!setup&&kb?.fKey.wasPressedThisFrame==true)Travel(true);
@@ -354,6 +361,13 @@ public sealed partial class FjordGame : MonoBehaviour {
         bool over=ui.Hit(ray,out var hit);
         bool floor=view.planet.Pick(ray,out point,out var surface);
         bool inside=floor;
+        VoiceInput(inside,right.secondary&&!wasB);
+        var keyboard=Keyboard.current;
+        if(!setup&&!F.busy&&!F.pending&&keyboard!=null&&keyboard.ctrlKey.isPressed&&keyboard.vKey.wasPressedThisFrame){
+            var line=(GUIUtility.systemCopyBuffer??"").Trim();
+            if(line.Length>0&&line.Length<=120)Act("utterance",line,inside?new[]{Spot.From(point)}:null);
+            else ui.Tell("粘贴一句神谕或神迹，限 120 字",3);
+        }
         bool near=inside&&point.sqrMagnitude<256&&!view.Globe;
         string looking=over||!near?"":view.Nearest(ray,false);
         view.Point(looking,point,inside&&!over);
@@ -416,11 +430,6 @@ public sealed partial class FjordGame : MonoBehaviour {
     }
     float heldClock,lastSpan=.15873016f;
     void LateUpdate(){if(view!=null&&!recordingDays)view.Animate(eyes,point,elapsed/lastSpan);}
-    void OnDestroy(){map?.Dispose();game?.Dispose();}
+    void OnDestroy(){CloseVoice();map?.Dispose();game?.Dispose();}
 }
 }
-
-
-
-
-

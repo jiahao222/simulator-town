@@ -20,7 +20,7 @@ public sealed partial class FjordGame {
         ui.Tell(sizeLabels[size]+"   直径 "+(2*radii[size])+" 米     种子 "+gameSeed+"     选择启程进入营地",3600);
     }
     void NewMap(){
-        game.Dispose();view.Release();
+        CloseVoice();game.Dispose();view.Release();
         Atlas.Configure(gameSeed,radii[size]);
         game=new CampWorld(model,gameSeed,radii[size],interest,judgeModel,wish,policy.Code,decisionPolicy.Code);
         view=new Hearth(F);
@@ -34,7 +34,7 @@ public sealed partial class FjordGame {
             NewMap();
             setup=false;spin=0;
             Travel(true);
-            ui.Tell("右侧罗盘查看神迹，点选物品查看用途。",4);
+            ui.Tell(isXR?"按住左扳机说话，右手指向落点，A 确认":"按住 V 说话，Ctrl + V 粘贴，回车确认",5);
             Debug.Log("FJORD_START seed="+gameSeed+" radius="+Atlas.Radius);
             return;
         }
@@ -165,4 +165,3 @@ public sealed partial class FjordGame {
 #endif
 }
 }
-

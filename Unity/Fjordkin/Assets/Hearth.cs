@@ -13,7 +13,7 @@ public sealed partial class Hearth {
     public static readonly Color Gold=new Color(1,.79f,.4f), Sea=new Color(.35f,.88f,.87f);
     public static Vector3 World(float x,float y,float h=0)=>new Vector3(y*.01f,h,x*.01f);
     readonly Material earth,wood,shade,fire,gold,water;
-    readonly Transform sky,tree,hearth,spring,marker,heldFx;
+    readonly Transform sky,tree,hearth,spring,marker,heldFx,leanOne,leanTwo;
     readonly Transform[] embers=new Transform[17];
     readonly Dictionary<string,Transform> items=new Dictionary<string,Transform>();
     readonly Dictionary<string,Walker> actors=new Dictionary<string,Walker>();
@@ -73,10 +73,10 @@ public sealed partial class Hearth {
         hearth=Model("hearth",f.hands.hearth.At(.05f));
         Mark(Island,shade,f.hands.hearth.At(.025f),3.2f);
         tree=Model("spruce",f.hands.tree.At(),.94f,137);
-        Model("lean",World(280,-771),1.26f,57);
-        Model("lean",World(633,-595),1.08f,22);
+        leanOne=Model("lean",World(280,-771),1.26f,57);
+        leanTwo=Model("lean",World(633,-595),1.08f,22);
         foreach(var v in f.hands.items){
-            items[v.id]=Model(v.model,v.At(v.model=="bundle"?.21f:.055f),1.38f,23);
+            items[v.id]=f.hands.climate.primal&&v.id=="berries"?FoodParcel("berry",v.At(.04f),1.85f,Island):Model(v.model,v.At(v.model=="bundle"?.21f:.055f),1.38f,23);
             Mark(Island,shade,v.At(.021f),1.58f);
         }
         for(int i=0;i<31;i++){
@@ -116,6 +116,7 @@ public sealed partial class Hearth {
         UpdateState(f,Vector3.zero);
     }
     public void Release(){
+        ReleaseWildlife();
         ReleaseGoods();
         UnityEngine.Object.Destroy(Table.gameObject);
         UnityEngine.Object.Destroy(sky.gameObject);
@@ -163,17 +164,24 @@ public sealed partial class Hearth {
     }
     public void UpdateState(Frame f,Vector3 target,float span=0){
         state=f;
+        var climate=f.hands.climate;
+        leanOne.gameObject.SetActive(!climate.primal||climate.shelter);
+        leanTwo.gameObject.SetActive(!climate.primal||climate.shelter&&f.people.Length>8);
+        hearth.gameObject.SetActive(!climate.primal||climate.fire>0||climate.shelter||f.hands.offer);
         UpdateGoods(f);
+        UpdateWildlife(f);
         for(int i=0;i<f.people.Length;i++){
             var p=f.people[i];
             if(!actors.TryGetValue(p.id,out var w))actors.Add(p.id,w=Spawn(p,i));
             SetTarget(w,p,f,span);
-            if(w.prop!=p.prop){
+            var load=p.prop;
+            if(climate.primal&&load=="basket")load=p.material=="oat"||p.material=="meat"||p.material=="pea"?p.material:"berry";
+            if(w.prop!=load){
                 if(w.prop!="")w.gear[w.prop].gameObject.SetActive(false);
-                w.prop=p.prop;w.propAge=0;
+                w.prop=load;w.propAge=0;
                 if(!string.IsNullOrEmpty(w.prop)){
                     if(!w.gear.TryGetValue(w.prop,out var prop)){
-                        prop=Model(w.prop,Vector3.zero,w.prop=="basket"?.7f:w.prop=="bucket"?1.14f:1,0,w.root);
+                        prop=RawFood(w.prop)?FoodParcel(w.prop,Vector3.zero,1,w.root):Model(w.prop,Vector3.zero,w.prop=="basket"?.7f:w.prop=="bucket"?1.14f:1,0,w.root);
                         w.gear.Add(w.prop,prop);
                     }
                     prop.gameObject.SetActive(true);
@@ -241,6 +249,7 @@ public sealed partial class Hearth {
         sky.position=view.transform.position;
         
         float dt=frameDelta>=0?frameDelta:Time.unscaledDeltaTime;
+        MoveWildlife(state.speed==0?0:Mathf.Min(.085f,dt));
         foreach(var p in state.people){
             var w=actors[p.id];
             PlaceWalker(w,p,point,dt,fraction);
@@ -273,8 +282,7 @@ public sealed partial class Hearth {
         }
         earth.SetVectorArray("_Pools",pools);
         planet.Patches(wetZones);
-        effects.Tick(view,state.hands.climate.fire>0,center);
+        effects.Tick(view,state.hands.climate.fire>0,center,state.hands.climate.rain);
     }
 }
 }
-

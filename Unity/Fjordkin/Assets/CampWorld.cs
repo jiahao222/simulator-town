@@ -18,12 +18,12 @@ namespace Fjordkin {
     public Spot look,ahead;
     public float lead,vitality,tension,attention;
 }
-[Serializable] public sealed class Store : Spot { public string id;public float amount;public Spot[] patches; }
+[Serializable] public sealed class Store : Spot { public string id;public float amount,remaining,planted,ripe;public string lastFood;public Spot[] patches; }
 [Serializable] public sealed class Supply : Spot {public string id,model; public int stock;}
 [Serializable] public sealed class Trunk : Spot {public bool standing;}
 [Serializable] public sealed class Pool : Spot {public float radius,amount;}
-[Serializable] public sealed class Weather { public Pool[] pools; public float fire,daylight;public string news,job; }
-[Serializable] public sealed class God { public int rank,capacity;public string title;}
+[Serializable] public sealed class Weather { public Pool[] pools; public float fire,daylight,rain;public bool primal,shelter;public string news,job; }
+[Serializable] public sealed class God { public int rank,capacity;public string title,source;public float earned,spent;}
 [Serializable] public sealed class Land {
     public Supply[] items;public Spot hearth;public Trunk tree;
     public Weather climate;public bool offer;public God divinity;
@@ -38,11 +38,18 @@ namespace Fjordkin {
     public string mode,levels,decisionMode,decisionLevels;
 }
 [Serializable] public sealed class Inquiry {public string goal,phase,question,missing,lead,peer;public int progress,round;public float multiplier;}
+[Serializable] public sealed class Herd : Spot {
+    public string id,model,actor;
+    public int stock,index;
+    public bool stalk;
+    public float baseX,baseY;
+}
 [Serializable] public sealed class Frame {
+    public Herd[] wildlife;
     public Store[] stores;
     public Inquiry research;
     public int seq,day,power,water,speed,steps,cost,timeout;
-    public bool busy,pending;
+    public bool busy,pending,placing;
     public string held,feedback,message,selected,log,kind,annal;
     public Land hands;public Budget ai;public Call outbound;
     public Target[] targets;public string local,focus,aim,title;public Spot at,center;public float radius;public bool carry;
@@ -92,4 +99,3 @@ public sealed class CampWorld : IDisposable {
     public void Dispose(){ if(world!=IntPtr.Zero)fk_close(world);world=IntPtr.Zero; }
 }
 }
-

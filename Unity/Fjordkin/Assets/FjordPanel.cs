@@ -151,8 +151,8 @@ sealed partial class FjordPanel {
             if(c.key=="recorded")hint="试制紧口苇筐  ·  来自 DeepSeek 的旧图纸，不联网";
             if(c.key=="report")hint="保存这局的世界记录、提案和模型用量";
         }
-        bool notable=n>0||hover==-2||f.speed!=1||Time.unscaledTime<until;
-        stats.text=notable?"霜 湾      第 "+f.day+" 日      "+f.hands.divinity.title+"    "+f.power+" / "+f.hands.divinity.capacity+"      泉水 "+f.water+"%      "+(f.speed==0?"暂停":f.speed+"×"):"";
+        bool notable=n>0||f.hands.offer||hover==-2||f.speed!=1||Time.unscaledTime<until;
+        stats.text=notable?"霜 湾      第 "+f.day+" 日      "+f.hands.divinity.title+"  神力 "+f.power+" / "+f.hands.divinity.capacity+"      泉水 "+f.water+"%      "+(f.speed==0?"暂停":f.speed+"×"):"";
         if(f.focus=="setup"){stats.text="霜  湾     ·     选择世界规模";small=hover>=0?small:"启程";}
         if(globe&&n==0&&hint=="")hint=headset?"摇杆转动星球，双手缩放":"WASD 转动星球，滚轮缩放，F 返回营地";
         if(f.aim!="")hint=f.aim=="ring"?"按住扳机画圈，松开预览祝福":"指向任意落点，扣下扳机预览范围";
@@ -160,6 +160,7 @@ sealed partial class FjordPanel {
         else if(f.pending||f.busy)hint=f.message+(f.steps>0?"    共 "+f.steps+" 步":"");
         else if(hover==-2&&n==0&&person==null)hint="打开神迹";
         if(!notable&&looking==""&&!globe&&person==null)hint="";
+        if(!globe&&n==0&&f.focus!="setup"&&hint==""&&person==null&&f.hands.offer)hint="火塘前有祭品 · 指向火塘，选择接受或归还";
         if(!globe&&n==0&&f.focus!="setup"&&hint==""&&person==null&&!string.IsNullOrEmpty(f.annal))hint=f.annal;
         bool measure=f.research!=null&&!string.IsNullOrEmpty(f.research.phase)&&hint==""&&!globe&&n==0&&f.focus!="setup";
         track.enabled=fill.enabled=measure;
@@ -183,6 +184,3 @@ sealed partial class FjordPanel {
     }
 }
 }
-
-
-

@@ -1,3 +1,4 @@
+import {method} from './practice.js'
 import {releasePlan,releaseSpec} from './wildlife.js'
 import {contact,materialView} from './matter.js'
 import {inventory} from './atoms.js'
@@ -73,14 +74,14 @@ export function loose(t){
  return Object.keys(cargo).flatMap(id=>{
   if(hand(t)?.job?.loaded&&hand(t).job.item===id)return []
   const n=node(t,id),p=hand(t)?.[id]
-  return p||n.stock>0?[{id,name:cargo[id][0],model:cargo[id][1],...xy(p||campPoint(n)),stock:p?1:n.stock}]:[]
+  return p||n.stock>0?[{id,name:t.knowledge?.land?.practice&&id==='berries'?'散落野莓':cargo[id][0],model:cargo[id][1],...xy(p||campPoint(n)),stock:p?1:n.stock}]:[]
  })
 }
 export function handView(t){
  const h=hand(t)
  return {items:loose(t),divinity:powerView(t),climate:campView(t),hearth:xy(hearth),tree:{...xy(tree),standing:!(h?.felled>t.time)},
   hostiles:t.war.units.filter(u=>!u.retreat&&!u.dead&&u.hp>0&&point(campPoint(u))).map(u=>xy(campPoint(u))),
-  offer:!!t.pending,freeRain:!t.knowledge.realm?.devotion&&!h?.rain,freeBolt:!t.knowledge.realm?.devotion&&!h?.bolt,freeGrace:!t.knowledge.realm?.devotion&&!t.knowledge.grace,
+  offer:!!t.pending,offering:t.pending?{food:t.pending.food,wood:t.pending.wood,gain:Math.min(t.pending.gain,t.cap+t.pending.inc-t.power)}:null,freeRain:!t.knowledge.realm?.devotion&&!h?.rain,freeBolt:!t.knowledge.realm?.devotion&&!h?.bolt,freeGrace:!t.knowledge.realm?.devotion&&!t.knowledge.grace,
   rainReady:t.unlocked(0),boltReady:t.unlocked(3),accepted:t.accepted}
 }
 const nearCamp=p=>distance(p,hearth)<135
@@ -129,16 +130,23 @@ function plan(t,c){
  if(kind==='introduce')return releasePlan(t,c)
  if(kind==='downpour'){
   const strength=Number(c.target)
-  const local=plan(t,{...c,kind:'rain',target:'',path:[hearth]})
-  if(!local.apply)return local
   const price=t.knowledge.sandbox?0:4+2*strength
   const effects=[{op:'wet',scope:'world',days:strength},{op:'refill',site:'spring'},{op:'grow',site:'fields'},{op:'quench'},{op:'witness'}]
   return {price,effects,msg:'全境降雨 '+strength+' 日 · 土壤吸水，泉水回升，露天炉火熄灭',apply(state){
-   local.apply(state)
-   t.field.water=Math.min(100,t.field.water+20*strength)
-   if(t.knowledge.land)t.knowledge.land.moisture=Math.min(100,t.knowledge.land.moisture+19*strength)
-   t.buff[0]=Math.max(t.buff[0],6*strength)
-   state.downpourUntil=t.time+strength*6
+   // Scope is resolved here. Only liquid already in this world contacts goods.
+   for(const e of effects){
+    if(e.op==='wet'){
+     t.buff[0]=Math.max(t.buff[0],6*e.days)
+     state.downpourUntil=Math.max(state.downpourUntil||0,t.time+e.days*6)
+     state.rain=(state.rain||0)+1
+     wet(t,state,hearth,weather.rain.radius,false)
+     touch(t,[hearth],Infinity,'水量',100)
+    }
+    if(e.op==='refill')t.field.water=Math.min(100,t.field.water+20*strength)
+    if(e.op==='grow'&&t.knowledge.land)t.knowledge.land.moisture=Math.min(100,t.knowledge.land.moisture+19*strength)
+    if(e.op==='quench'){quench(t,state);state.soakUntil=Math.max(state.soakUntil||0,state.downpourUntil)}
+    if(e.op==='witness')witness(t,'rain',[hearth],t.people.map(npcId),'hearth')
+   }
    const log=state.powers??=[]
    log.push({kind,day:t.day,price,effects});if(log.length>64)log.shift()
   }}
@@ -269,7 +277,7 @@ function grip(t,c){
 }
 export function campView(t){
  const h=hand(t)||{},fire=h.fire??1
- return {fire,matter:materialView(t,'hearth'),soaked:Math.max(0,(h.soakUntil??0)-t.time),scoop,
+ return {fire,primal:!!t.knowledge.land?.practice,shelter:!!t.knowledge.land?.practice?.shelter,rain:Math.max(0,(h.downpourUntil??0)-t.time),matter:materialView(t,'hearth'),soaked:Math.max(0,(h.soakUntil??0)-t.time),scoop,
   daylight:((t.time/6+.31)%1),season:t.season.id,
   pools:(h.pools||[]).map(p=>({...xy(p.at),radius:p.r,amount:Math.min(1,Math.max(0,(p.end-t.time)/6))})),
   news:h.news||'',job:h.job?.who||'',lastEvent:h.last||'',inHand:h.held?.id||''}
@@ -359,7 +367,7 @@ export function campActor(t,p){
 function setJob(t,h){
  // Recover goods the player has left on the ground. A firekeeper also hunts for
  // a real unit of fuel after a lightning strike or a dousing.
- const cold=h.fire===0
+ const cold=h.fire===0&&(!t.knowledge.land?.practice||!!t.knowledge.land.practice.first['heat/learn'])
  const n=node(t,'wood')
  const last=!!h.windfall&&n.stock>0
  const seekWood=(h.wood&&t.wood<9999)||last||cold&&t.wood<1&&n.stock>0
@@ -373,6 +381,7 @@ function setJob(t,h){
  for(const p of t.people){
    const id=npcId(p),rec=h.observers?.[id]
    if(!observes(t,p)||id===h.held?.id||rec?.act?.end>t.time)continue
+   if(ready&&t.knowledge.land?.practice&&!method(t,p,'引火'))continue
    const [brave,,patience,empathy]=p.life?.mind?.axes||[50,50,50,50]
    const fit=p.skills[jobId]+(p.preferred===jobId?16:0)-distance(at,campPoint(p))*.029+
      (cold?(empathy+patience)*.21:brave*.32)+(rec?.belief||0)*4
@@ -475,4 +484,3 @@ export function localDuty(t,p,dt,step){
  const r=h.observers?.[id]?.act
  return !!(r&&t.time>=r.start&&r.end>t.time&&observes(t,p))
 }
-

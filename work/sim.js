@@ -1,3 +1,4 @@
+import {campPractice} from './practice.js'
 import {meals,settleBodies} from './metabolism.js'
 import {initLand,seasonal,activity} from './subsistence.js'
 import {yearBoundary,foodTick} from './yearbook.js'
@@ -87,14 +88,15 @@ export class Tribe{
  if(adults.length)recordArrivals(this,adults,origin)
  return n
  }
- get stageName(){return this.level===2&&this.knowledge?.land&&!Object.values(this.knowledge.land.sites).some(v=>v.reaped>0)?'采猎村社':(this.society?ERAS:stages)[this.level]}
+ get stageName(){if(this.level===2&&this.knowledge?.land?.practice&&!this.knowledge.land.practice.farmed)return '采猎村社'
+ return this.level===2&&this.knowledge?.land&&!Object.values(this.knowledge.land.sites).some(v=>v.reaped>0)?'采猎村社':(this.society?ERAS:stages)[this.level]}
  get upgradeName(){return (this.society?ADVANCES:upgrades)[this.level]}
  get upgradeEffect(){return (this.society?UNLOCKS:effects)[this.level]}
  get dawnInfo(){return dawnInfo(this)}
  get wild(){return !!this.society&&!this.level&&this.society.dawn<3}
  get jobNames(){if(!this.society)return jobs
  const names=socialJobs(this.level,this.society.dawn)
- if(this.knowledge?.land)names[0]=Object.values(this.knowledge.land.sites).some(a=>a.reaped>0)?'耕猎':'采猎'
+ if(this.knowledge?.land){const a=this.knowledge.land;names[0]=(a.practice?a.practice.farmed:Object.values(a.sites).some(s=>s.reaped>0))?'耕猎':'采猎';if(a.practice&&this.wild)names[2]='摸索'}
  return names}
  get jobSites(){return this.society&&this.level===0?gathering[this.society.dawn]:sites}
  get next(){const ls=this.society?FOUNDING:levels;return this.level<5?ls[this.level+1]:ls[5]+500*(1+this.tier)}
@@ -139,7 +141,7 @@ export class Tribe{
  get policyId(){return this.plan?.initiative?.policy||'none'}
  get summoned(){const n=12+2*this.relic[2];return this.society?Math.min(availableBeds(this),n):n}
  get free(){return this.people.filter(p=>p.until<=this.time).length}
- get tradition(){return customs[this.custom][0]}
+ get tradition(){if(this.knowledge?.land?.practice&&this.custom===0)return '分享食物';return customs[this.custom][0]}
  get traditionDetail(){return customs[this.custom][1]}
  get dry(){return this.season.id==='dry'&&this.buff[0]<=0}
  nameOf(i){const p=this.people[i];return p?.life?.name??personName(i)}
@@ -147,7 +149,7 @@ export class Tribe{
  const p=this.people[i];if(!p)return null;
  const early=this.society&&this.level<2
  const action=p.round?.source?(p.round.cargo?'运回'+p.round.source.name:activity(p.round.source)):p.carry?[early?'带回食物':'运粮回村','运送木材',early?'运送茅草':'送回陶器','迎接族人'][p.job]:p.walk?'赶往'+this.jobNames[p.job]+'地点':[
-   early?(this.level?'照料野麦':'沿河采集'):this.buff[0]>0?'雨中抢收':this.dry?'照料旱田':'收割谷物',
+   this.knowledge?.land?.practice?'寻觅食物':early?(this.level?'照料野麦':'沿河采集'):this.buff[0]>0?'雨中抢收':this.dry?'照料旱田':'收割谷物',
    this.protect||early?'采集枯枝':'砍伐林木',this.society?.expansion?'搭建新住处':this.wood<.1?'等待木料':this.dawnInfo?.title??this.upgradeName,
    this.pending?'守护祭品':'筹备献礼','原地待命'][p.job]
  const special=this.sanctum.smith===p.i&&p.job===2&&!p.buildId&&this.sanctum.queue.length?'制器 · '+this.sanctum.queue[0].name:projectProfileAction(this,p)
@@ -313,6 +315,7 @@ export class Tribe{
  const incident=this.knowledge?.event,shortage=this.knowledge?.shortage??1
  const gale=this.knowledge?.hands?.gale,resist=this.knowledge?.hands?.ward?.resist??1
  const phaseBase=now*.86
+ let experimenter=null
  const rounds=this.knowledge?.realm?.rounds
  const journal=rounds?{food:0,wood:0,forest:0,training:policyMul*skillMul}:null
  const climate=dry?.5:this.season.id==='rich'?1.35:this.season.id==='rain'?1.15:1
@@ -397,6 +400,7 @@ export class Tribe{
     if(p.life)baseEffort*=mindFactor(p)*ageFactor(p)
    }
    const effort=baseEffort*societyMul*effortFactor
+   if(job===2&&this.knowledge?.land?.practice&&(!experimenter||(p.i+this.day)%people.length<(experimenter.i+this.day)%people.length))experimenter=p
    if(!rounds&&wild&&job===1){
     const sticks=effort*.167*dt*clamp(.19+this.forest*.018,.19,1)*f.wood*(policyId==='conserve'?.56:1)
     p.branches=(p.branches||0)+sticks
@@ -432,9 +436,10 @@ export class Tribe{
  let woodCost=this.buff[1]>0?.5:1;
  let labor=w[2]*.115*dt*(this.knowledge?.hands?.fire===0?.48:1)
  if(this.society)labor=buildShelter(this,labor*2.36)/2.36
- const burnable=this.knowledge?.hands?.fire===0?Math.max(0,this.wood-1):this.wood
+ const burnable=this.knowledge?.hands?.fire===0&&!this.knowledge?.land?.practice?Math.max(0,this.wood-1):this.wood
  let h=this.society&&this.build>=this.next?0:Math.min(burnable/woodCost,labor);
  this.wood=Math.max(0,this.wood-h*woodCost);
+ if(experimenter)campPractice(this,experimenter,h*woodCost)
  let work=h*2.36*forge*(f?.craft??1)*(1+completedEffect(this,"craft"))*(this.buff[1]>0?2.5:1)*(this.level>=4?1.4:1)*(this.food<1?.28:1)*(this.custom===2?1.12:1);
  this.build+=work;
  if(this.society){
@@ -484,4 +489,3 @@ export class Tribe{
  }
  }
 }
-

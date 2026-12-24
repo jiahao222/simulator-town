@@ -32,7 +32,10 @@ function configuredModel(){
 }
 export function bridge(token,seed=763,web=false,generate=configuredModel()){
  if(!token||token.length<24)throw Error('Use Start.ps1 to start the local session')
- const game=new Session(seed,generate,false,{radius:128,focus:0,devotion:true})
+ // The native controller trace runs at day one and needs the old gesture fixture.
+ // No gameplay request can switch a running world into that fixture.
+ const fixture=process.argv[1]===fileURLToPath(import.meta.url)&&process.argv.includes('--probe')
+ const game=new Session(seed,fixture?null:generate,false,{radius:128,focus:0,...(fixture?{}:{devotion:true})})
  if(process.env.FJORD_ORACLE)game.oracle(process.env.FJORD_ORACLE)
  const server=createServer(async(req,res)=>{
   const reply=(code,x={})=>{res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(x))}

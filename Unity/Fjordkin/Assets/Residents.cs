@@ -226,7 +226,9 @@ public sealed partial class Hearth {
         return raft;
     }
     readonly Dictionary<string,Quaternion> orientations=new Dictionary<string,Quaternion>();
+    static bool RawFood(string key)=>key=="oat"||key=="pea"||key=="meat"||key=="berry";
     Quaternion ResourcesOrientation(string prop){
+        if(RawFood(prop))return Quaternion.identity;
         if(!orientations.TryGetValue(prop,out var q))
             orientations[prop]=q=Resources.Load<GameObject>("Fjord/Camp/SM_"+prop).transform.localRotation;
         return q;

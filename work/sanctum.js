@@ -139,7 +139,7 @@ export function inspectRite(t,raw){
  }
  const core=op==='attune'
  const why=level>=3?'已满阶':core&&!level?'先献器解锁':core&&s.bag.core<1?'缺灵核':''
- const delta=Math.min(5,Math.max(0,t.cap+2-t.power))
+ const delta=core&&t.knowledge?.realm?.devotion?0:Math.min(5,Math.max(0,t.cap+2-t.power))
  return done(why,core?'消耗一枚灵核':'献祭「'+item.name+'」',
   level>=3?'已达三阶':(level?'提升':'解锁')+a.power+' '+(level+1)+' 阶 · 上限 +2 · 神力 +'+Number(delta.toFixed(1)),{e,item})
 }
@@ -193,4 +193,3 @@ export function commandSummary(t){
  return ['库存 '+names(s.items),'订单 '+names(s.queue),'权能 '+ELEMENTS.map(k=>ARTS[k].power+s.levels[k]+'阶').join(' '),
   '献礼 '+VOW_NAMES[VOWS.indexOf(s.vow)],...Object.keys(s.bag).map(k=>t?.society&&materialEra(k)>eraLevel(t)?RESOURCES[k][0]+'未解锁('+ERAS[materialEra(k)]+')':RESOURCES[k][0]+Math.floor(readQty(t,k)))].join('；').slice(0,480)
 }
-

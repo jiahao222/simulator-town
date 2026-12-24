@@ -11,6 +11,7 @@ import {chatPacket,readPlans} from './compact.mjs'
 import {limits} from './rules.mjs'
 import prompts from './prompts.json' with {type:'json'}
 const seed=Number(process.env.FJORD_RUN_SEED||71),days=100*YEAR_DAYS
+const primal=process.argv.includes('--primal')
 const live=process.argv.includes('--live-pi'),oracle=process.argv.includes('--silent')?'':'海的那边是应许之地'
 const replay=process.argv.includes('--cached')
 const model='deepseek-ai/DeepSeek-V4.1-Flash-1214'
@@ -38,7 +39,7 @@ const writer=async info=>{
  return readPlans(reply,info.mode,info.state.target)
 }
 writer.model=model
-const s=new Session(seed,live||replay?writer:null,false,{radius:128,focus:0}),t=s.t,k=t.knowledge
+const s=new Session(seed,live||replay?writer:null,false,{radius:128,focus:0,...(primal?{primal:true}:{})}),t=s.t,k=t.knowledge
 if(oracle){s.oracle(oracle);assert.equal(k.directive.text,oracle)}
 const daily=[],consults=[],episodes=[],probes=[],results=[],campaigns=[],records=[],read=new WeakSet()
 let prevHarvest=0,prevEat=0,trigger='',pending,solved,final,yearMark=0
@@ -150,11 +151,12 @@ assert.equal(final.deaths,annals.reduce((n,{food:{energy:e}})=>n+e.starved+e.old
 const data={seed,oracle,model:live||replay?model:null,days,years:100,ticks:s.s.steps,clan:FACTIONS[t.society.player],requests,hits,decisionRequests:0,rivalRequests:0,
  method:'每年四日，每日180次结算。第400日末取人口与资源，下一次日界结清年记。仅开局神谕、时代变化和研究里程碑可能触发研究员提案。无二次神谕。',verifiedReplay:true,kcalPerPortion:4500,
  final,total,annals,daily,discoveries:Object.values(k.land.first).filter(x=>x.day<=days),consults,episodes,probes,results,records,campaigns,stories:s.stories(),lives}
-const base='Fjordkin-Century'+(oracle?live||replay?'':'-Local':'-Silent')+(seed===71?'':'-'+seed)
+if(primal)data.practices=k.land.practice
+const base='Fjordkin-Century'+(primal?'-Primal':'')+(oracle?live||replay?'':'-Local':'-Silent')+(seed===71?'':'-'+seed)
 const reportFile=new URL(base+'.json',dir)
 if(replay&&existsSync(reportFile)){
  const prev=JSON.parse(readFileSync(reportFile,'utf8'))
- if(JSON.stringify(prev.annals)===JSON.stringify(annals)&&JSON.stringify(prev.consults)===JSON.stringify(consults)){
+ if(JSON.stringify(prev.daily)===JSON.stringify(daily)&&JSON.stringify(prev.consults)===JSON.stringify(consults)){
   data.origin=prev.origin||{requests:prev.requests,hits:prev.hits}
  }
 }

@@ -90,14 +90,14 @@ export function wildlifeView(t){
  function add(id,stock,index,x,y){
   if(!stock)return
   const d=animals[id]
-  result.push({id,stock,index,x,y,model:d.model,...(active[id]&&index>=0?active[id]:{})})
+  result.push({id,stock,index,x,y,baseX:x,baseY:y,model:d.model,...(active[id]&&index>=0?active[id]:{})})
   delete active[id]
  }
  for(const id of Object.keys(animals)){
   const s=a.sites[id]
   let left=s.stock
   for(const g of s.groups||[]){const n=Math.min(left,g.n);add(id,n,g.index,g.x,g.y);left-=n}
-  const at=id==='hare'?[-405,-643]:id==='roe'?[476,654]:id==='boar'?[-510,530]:[306,661]
+  const at=id==='hare'?[-405,-643]:id==='roe'?[704,240]:id==='boar'?[-648,447]:[306,661]
   add(id,left,0,...at)
  }
  for(const g of a.outlands||[])add(g.id,g.stock,-g.index,g.x,g.y)

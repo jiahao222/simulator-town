@@ -113,11 +113,25 @@ public sealed class WeatherArt {
         Mist(at,2.4f,1.6f,new Color(.72f,.9f,1,bright));
         Ripple(at,.15f+t*3,.05f,new Color(.79f,.88f,1,.72f*(1-t)),36);
     }
-    public void Tick(Camera view,bool fire,Vector3 pit){
+    void WeatherFront(float left){
+        float fall=clock*1.62f,breeze=.17f+.07f*Mathf.Sin(clock*.82f);
+        float a=Mathf.Min(1,left*3);
+        for(int i=0;i<610;i++){
+            float z=Hash(303+i*7),f=fall*(1+z*.35f)+Hash(i*37);
+            int n=Mathf.FloorToInt(f);float u=f-n;
+            float x=(Hash(n+i*211)-.5f)*22,y=(Hash(n+i*539)-.5f)*22;
+            var p=new Vector3(x+breeze*3*u,6*(1-u),y);
+            if(p.sqrMagnitude>150)continue;
+            Streak(p,p+new Vector3(breeze,-1,.035f)*(.23f+.46f*z),.006f+.005f*z,new Color(.62f,.82f,.94f,a*(.17f+.29f*z)));
+            if(u<.11f)Ripple(new Vector3(x+.54f,.034f,y),.03f+u*1.26f,.016f,new Color(.74f,.9f,1,a*(.37f-u*3)),7);
+        }
+    }
+    public void Tick(Camera view,bool fire,Vector3 pit,float rain){
         verts.Clear();colors.Clear();uv.Clear();idx.Clear();clock+=Time.deltaTime;
         right=root.InverseTransformDirection(view.transform.right);up=root.InverseTransformDirection(view.transform.up);
         eye=root.InverseTransformPoint(view.transform.position);
         Shader.SetGlobalVector("_Flash",Vector4.zero);
+        if(rain>0)WeatherFront(rain);
         if(fire){
             Mist(pit+Vector3.up*.52f,1.08f,1.36f,new Color(1,.26f,.036f,.19f+.046f*Mathf.Sin(clock*9)));
             for(int i=0;i<19;i++){

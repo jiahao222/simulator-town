@@ -11,9 +11,23 @@ public static class FjordBuild
 {
     const string Scene = "Assets/Fjordkin.unity";
     static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../../../outputs"));
-    static void ConfigureRigs()
+    public static void ConfigureRigs()
     {
         var report = new System.Text.StringBuilder();
+        foreach(var guid in AssetDatabase.FindAssets("t:Model",new[]{"Assets/Resources/Wildlife"})){
+            var path=AssetDatabase.GUIDToAssetPath(guid);
+            string file=Path.GetFileNameWithoutExtension(path);
+            bool animated=file!="Hare"&&file!="Boar";
+            var m=(ModelImporter)AssetImporter.GetAtPath(path);
+            if(m.animationType!=ModelImporterAnimationType.Legacy||m.importAnimation!=animated){
+                m.animationType=ModelImporterAnimationType.Legacy;m.importAnimation=animated;m.SaveAndReimport();
+            }
+            var go=AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            var clips=AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().Where(c=>!c.name.StartsWith("__preview__")&&c.legacy&&c.length>0);
+            var mesh=go.GetComponentsInChildren<SkinnedMeshRenderer>(true);
+            if(mesh.Length==0||animated&&!clips.Any())throw new Exception("Missing animal rig or movement "+file);
+            Debug.Log("FJORD_ANIMAL "+file+" "+string.Join(",",clips.Select(c=>c.name))+" mesh "+string.Join(",",mesh.SelectMany(r=>r.sharedMaterials).Select(x=>x?x.name:"_"))+" bones "+string.Join(",",mesh[0].bones.Take(14).Select(b=>b.name)));
+        }
         // These are frame intervals. The last sample repeats the resting pose.
         var beats=new System.Collections.Generic.Dictionary<string,int>{
             {"Offer",84},{"Receive",84},{"Propose",90},{"Consider",104},
@@ -114,6 +128,11 @@ public static class FjordBuild
         });
         Debug.Log("FJORD_BUILD "+result.summary.result+" "+result.summary.totalSize);
         if(result.summary.result!=BuildResult.Succeeded)throw new Exception("Check the Unity log for "+target);
+        if(target==BuildTarget.StandaloneWindows64){
+            var dir=Path.Combine(Path.GetDirectoryName(file),"Fjordkin_Data","Speech");
+            Directory.CreateDirectory(dir);
+            foreach(var item in new[]{"listen.py","voice_asr.py"})
+                File.Copy(Path.GetFullPath(Path.Combine(Application.dataPath,"../../../UE5/Fjordkin/Bridge",item)),Path.Combine(dir,item),true);
+        }
     }
 }
-

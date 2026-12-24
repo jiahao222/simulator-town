@@ -84,6 +84,7 @@ globalThis.fjord=message=>{
  if(pts.length)view.center={x:pts.reduce((a,p)=>a+p[0],0)/pts.length,y:pts.reduce((a,p)=>a+p[1],0)/pts.length}
  view.radius=rules.powers[effect?.kind||preview?.power||context.aim]?.radius||0
  view.kind=effect?.kind||''
+ view.placing=preview?.power==='introduce'
  view.cost=preview?.price??-1
  view.steps=preview?.atoms?.length||0
 
@@ -92,6 +93,3 @@ globalThis.fjord=message=>{
  outbound=null
  return JSON.stringify(view)
 }
-
-
-

@@ -19,6 +19,9 @@ for slug,kind in [('wild-boar','Boar'),('cottontail-rabbit','Hare')]:
  rabbit=kind=='Hare'
  floor=min(v.co.z for v in m.vertices)
  img=bpy.data.images['diffuse'];w,h=img.size;pix=img.pixels[:]
+ img.filepath_raw=str(out/(kind+'Coat.png'))
+ img.file_format='PNG'
+ img.save()
  c=m.color_attributes.new(name='coat',type='BYTE_COLOR',domain='CORNER')
  uv=m.uv_layers.active
  for loop in m.loops:
@@ -64,4 +67,3 @@ for slug,kind in [('wild-boar','Boar'),('cottontail-rabbit','Hare')]:
  mod=obj.modifiers.new('Coat','ARMATURE');mod.object=rig
  bpy.ops.export_scene.fbx(filepath=str(out/(kind+'.fbx')),object_types={'ARMATURE','MESH'},use_selection=False,add_leaf_bones=False,bake_anim=False,colors_type='SRGB',use_mesh_modifiers=False)
  print('REPORT',kind,len(m.vertices),len(arm.bones))
-
