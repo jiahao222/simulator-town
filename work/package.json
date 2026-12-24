@@ -1,0 +1,13 @@
+{
+  "dependencies": {
+    "esbuild": "^0.25.10",
+    "three": "^0.180.0"
+  },
+  "type": "module",
+  "name": "fjordkin-simulation",
+  "private": true,
+  "scripts": {
+    "build": "cd ../UE5/Fjordkin && node Tools/link.mjs && node ../../Unity/Fjordkin/Tools/bundle.mjs",
+    "test": "node test_construction.js && node test_social_dialogue.js && node test_family.js && node test_free.js && node ../UE5/Fjordkin/Bridge/test-annals.mjs"
+  }
+}

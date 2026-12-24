@@ -1,0 +1,59 @@
+{
+  "name": "浅滩谢水约",
+  "why": "旱季受赐福者当以取水回报营地，立约使感恩有凭。",
+  "steps": [
+    [
+      "bind",
+      "浅滩谢水约",
+      [
+        [
+          "bless",
+          "actor",
+          "受福",
+          "camp",
+          1
+        ],
+        [
+          "water",
+          "actor",
+          "报水",
+          "camp",
+          1,
+          "actor",
+          "受福",
+          "camp",
+          1
+        ],
+        [
+          "water",
+          "camp",
+          "民心",
+          "camp",
+          1,
+          "actor",
+          "报水",
+          "camp",
+          2
+        ],
+        [
+          "borrow",
+          "actor",
+          "暂借",
+          "camp",
+          1
+        ],
+        [
+          "return",
+          "actor",
+          "还借",
+          "camp",
+          1,
+          "actor",
+          "暂借",
+          "camp",
+          1
+        ]
+      ]
+    ]
+  ]
+}

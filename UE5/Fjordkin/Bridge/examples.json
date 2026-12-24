@@ -1,0 +1,121 @@
+{
+  "person": {
+    "plans": [
+      {
+        "name": "采野莓解馋",
+        "why": "林边野莓正熟，想采一捧回来与同火的人分食。",
+        "steps": [
+          [
+            "collect",
+            "berries",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "camp": {
+    "plans": [
+      {
+        "name": "邻里拾枯枝",
+        "why": "各家火塘都要添柴，趁天晴分头拾回一捆枯枝。",
+        "steps": [
+          [
+            "collect",
+            "wood",
+            1
+          ]
+        ]
+      }
+    ]
+  },
+  "invention": {
+    "plans": [
+      {
+        "name": "桦皮盛水器",
+        "why": "族人常因缺器少水，想用桦皮加树脂做只防漏容器再去取水。",
+        "steps": [
+          [
+            "make",
+            "water",
+            {
+              "name": "防漏桦皮罐",
+              "material": "bark",
+              "profile": [
+                5,
+                6,
+                5,
+                7
+              ],
+              "handle": "loop",
+              "seal": "resin",
+              "tags": [
+                "防漏",
+                "便携",
+                "取水"
+              ]
+            }
+          ],
+          [
+            "fetch"
+          ]
+        ]
+      }
+    ]
+  },
+  "faith": {
+    "plans": [
+      {
+        "name": "献谷祈丰",
+        "why": "族里余粮渐薄，想向火神献上谷穗，愿来日采获丰足。",
+        "vow": "grain"
+      }
+    ]
+  },
+  "custom": {
+    "plans": [
+      {
+        "name": "同火相顾约",
+        "why": "学手艺的人愿意帮教过自己的人搬柴。",
+        "on": {
+          "learn": [
+            [
+              "actor",
+              "同火",
+              "peer",
+              1
+            ]
+          ],
+          "wood": [
+            [
+              "actor",
+              "相顾",
+              "camp",
+              1,
+              "actor",
+              "同火",
+              "peer",
+              1
+            ]
+          ]
+        }
+      }
+    ]
+  },
+  "event": {
+    "plans": [
+      {
+        "name": "野莓丛疏落",
+        "why": "营地缺粮，人们把林边的果实采得太早。",
+        "days": 3,
+        "effects": [
+          {
+            "op": "loss",
+            "target": "berries",
+            "level": 1
+          }
+        ]
+      }
+    ]
+  }
+}

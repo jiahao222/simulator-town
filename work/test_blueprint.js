@@ -1,0 +1,178 @@
+import assert from 'node:assert/strict'
+import { normalizeBlueprint, costOf, siteFor, layoutOf, localBlueprint } from './blueprint.js'
+
+// 规范化：合法输入、默认项、原样保留规范字段
+const base = normalizeBlueprint({ building: 'temple' })
+assert.equal(base.building, 'temple')
+assert.equal(base.name, '神殿')
+assert.equal(base.site, 'auto')
+assert.equal(base.bays, 3)
+assert.equal(base.depth, 3)
+assert.equal(base.levels, 1)
+assert.equal(base.steps, 3)
+assert.equal(base.roof, 'gable')
+assert.equal(base.material, 'wood')
+assert.equal(base.accent, 'jade')
+assert.equal(base.courtyard, false)
+assert.equal(base.element, 'water')
+assert.deepEqual(Object.keys(base).sort(), ['accent', 'bays', 'building', 'courtyard', 'depth', 'element', 'levels', 'material', 'name', 'roof', 'site', 'steps'].sort())
+
+const full = { building: 'watchtower', name: '潮音望楼', site: 'south', bays: 4, depth: 3, levels: 2, steps: 4, roof: 'spire', material: 'stone', accent: 'bronze', courtyard: true, element: 'wind' }
+assert.deepEqual(normalizeBlueprint(full), full)
+for (const building of ['temple', 'granary', 'watchtower']) {
+  const bp = normalizeBlueprint({ building })
+  assert.ok(bp, building)
+  assert.ok(Number.isInteger(costOf(bp)) && costOf(bp) >= 8 && costOf(bp) <= 24)
+}
+
+// 严格拒绝非法类型、越限、脏文本与凭据
+assert.equal(normalizeBlueprint(null), null)
+assert.equal(normalizeBlueprint([]), null)
+assert.equal(normalizeBlueprint({ building: 'castle' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', bays: 1 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', bays: 5 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', depth: 4 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', levels: 3 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', steps: 0 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', steps: 5 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', bays: 2.5 }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', bays: '3' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', roof: 'flat' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', material: 'iron' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', accent: 'gold' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', element: 'metal' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', site: 'north' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', courtyard: 'yes' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: '' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: '十七个字的超长神殿名称真的很长啊啊' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: '<script>alert(1)</script>' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: '神殿{color:red}' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: 'api_key=sk-abc123' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: '密码123456' }), null)
+assert.equal(normalizeBlueprint({ building: 'temple', name: '神殿\n第二行' }), null)
+assert.equal(costOf({ building: 'nope' }), 0)
+
+// 木料成本 8~24，且随体量与层数变化
+const costs = new Set()
+for (const bays of [2, 3, 4]) for (const depth of [2, 3]) for (const levels of [1, 2]) {
+  for (const building of ['temple', 'granary', 'watchtower']) {
+    const c = costOf({ building, bays, depth, levels })
+    assert.ok(Number.isInteger(c) && c >= 8 && c <= 24, `${building} ${bays}/${depth}/${levels} => ${c}`)
+    costs.add(c)
+  }
+}
+assert.ok(costs.size >= 4)
+assert.ok(costOf({ building: 'temple', bays: 4, depth: 3, levels: 2 }) > costOf({ building: 'temple', bays: 2, depth: 2, levels: 1 }))
+
+// 三处依次可用，满址后返回 null
+const t = { projects: [] }
+const bp = normalizeBlueprint({ building: 'granary' })
+const a = siteFor(t, bp), b = siteFor(t, normalizeBlueprint({ building: 'temple', bays: 2, depth: 2, site: 'west' })), c = siteFor(t, normalizeBlueprint({ building: 'watchtower', site: 'south' }))
+assert.deepEqual(a, { site: 'east', x: 0.058, y: 0.493 })
+assert.deepEqual(b, { site: 'west', x: -0.394, y: 0.138 })
+assert.deepEqual(c, { site: 'south', x: -0.079, y: 0.024 })
+assert.equal(siteFor(t, normalizeBlueprint({ building: 'temple', site: 'west' }))?.site, 'west')
+assert.equal(siteFor(t, null), null)
+
+t.projects.push({ id: 1, bp, site: 'east', x: 0.058, y: 0.493 }, { id: 2, bp, site: 'west', x: -0.394, y: 0.138 }, { id: 3, bp, site: 'south', x: -0.079, y: 0.024 })
+assert.equal(siteFor(t, bp), null)
+assert.equal(siteFor(t, normalizeBlueprint({ building: 'temple', site: 'east' })), null)
+assert.equal(siteFor({ projects: [{ site: 'east' }] }, bp)?.site, 'west')
+assert.equal(siteFor({ projects: [{ x: -0.394, y: 0.138 }] }, bp)?.site, 'east')
+assert.equal(siteFor({ projects: [{ site: 'auto' }] }, normalizeBlueprint({ building: 'temple', site: 'west' }))?.site, 'west')
+assert.equal(siteFor({ projects: 'bad' }, bp), null)
+
+// 本地柱网布局
+for (const bays of [2, 3, 4]) for (const depth of [2, 3]) {
+  const raw = { building: 'temple', bays, depth, levels: 2 }
+  const l = layoutOf(raw)
+  assert.ok(Math.abs(l.width - 0.026 * bays) < 1e-12)
+  assert.ok(Math.abs(l.depth - 0.028 * depth) < 1e-12)
+  assert.ok(l.width <= 0.114 && l.depth <= 0.114)
+  assert.equal(l.stepHeight, 0.0026)
+  assert.equal(l.storyHeight, 0.038)
+  assert.equal(l.posts.length, (bays + 1) * (depth + 1))
+  const xs = new Set(l.posts.map(p => p.x.toFixed(9)))
+  const zs = new Set(l.posts.map(p => p.z.toFixed(9)))
+  assert.equal(xs.size, bays + 1)
+  assert.equal(zs.size, depth + 1)
+  assert.ok(Math.abs(Math.min(...l.posts.map(p => p.x)) + l.width / 2) < 1e-12)
+  assert.ok(Math.abs(Math.max(...l.posts.map(p => p.x)) - l.width / 2) < 1e-12)
+  assert.ok(Math.abs(Math.min(...l.posts.map(p => p.z)) + l.depth / 2) < 1e-12)
+  assert.ok(Math.abs(Math.max(...l.posts.map(p => p.z)) - l.depth / 2) < 1e-12)
+  assert.equal(new Set(l.posts.map(p => `${p.x.toFixed(9)},${p.z.toFixed(9)}`)).size, (bays + 1) * (depth + 1))
+}
+assert.equal(layoutOf({ building: 'bad' }), null)
+
+// 中文自然语言蓝图
+assert.equal(localBlueprint(''), null)
+assert.equal(localBlueprint('神殿'), null)
+assert.equal(localBlueprint('今天天气很好'), null)
+assert.equal(localBlueprint('不要建造神殿'), null)
+assert.equal(localBlueprint('禁止修建粮仓'), null)
+assert.equal(localBlueprint('不建瞭望塔'), null)
+assert.equal(localBlueprint('无庭院的神殿'), null)
+
+let lb = localBlueprint('建造神殿')
+assert.ok(lb)
+assert.equal(lb.building, 'temple')
+assert.equal(lb.name, '神殿')
+lb = localBlueprint('建造粮仓')
+assert.equal(lb.building, 'granary')
+lb = localBlueprint('修建瞭望塔')
+assert.equal(lb.building, 'watchtower')
+
+lb = localBlueprint('建造一座名为潮音神殿的石质神殿，位于东方，面阔三间，进深两间，双层，歇山顶，青铜色，水元素，带庭院，四级台阶')
+assert.ok(lb, JSON.stringify(lb))
+assert.equal(lb.name, '潮音神殿')
+assert.equal(lb.building, 'temple')
+assert.equal(lb.material, 'stone')
+assert.equal(lb.site, 'east')
+assert.equal(lb.bays, 3)
+assert.equal(lb.depth, 2)
+assert.equal(lb.levels, 2)
+assert.equal(lb.roof, 'hip')
+assert.equal(lb.accent, 'bronze')
+assert.equal(lb.element, 'water')
+assert.equal(lb.courtyard, true)
+assert.equal(lb.steps, 4)
+
+lb = localBlueprint('在西方修建一座两层的木结构粮仓，尖顶，朱砂色，火元素，三开间，进深三间')
+assert.ok(lb, JSON.stringify(lb))
+assert.equal(lb.building, 'granary')
+assert.equal(lb.site, 'west')
+assert.equal(lb.levels, 2)
+assert.equal(lb.material, 'wood')
+assert.equal(lb.roof, 'spire')
+assert.equal(lb.accent, 'cinnabar')
+assert.equal(lb.element, 'fire')
+assert.equal(lb.bays, 3)
+assert.equal(lb.depth, 3)
+assert.equal(lb.courtyard, false)
+
+lb = localBlueprint('建造瞭望塔，单层，硬山顶，青灰色，土元素，两间，二进，一级台阶')
+assert.ok(lb, JSON.stringify(lb))
+assert.equal(lb.building, 'watchtower')
+assert.equal(lb.levels, 1)
+assert.equal(lb.roof, 'gable')
+assert.equal(lb.accent, 'slate')
+assert.equal(lb.element, 'earth')
+assert.equal(lb.bays, 2)
+assert.equal(lb.depth, 2)
+assert.equal(lb.steps, 1)
+
+lb = localBlueprint('在南边建造双层石砌瞭望塔，攒尖顶，翠玉色，木元素，开间四间，进深三间')
+assert.ok(lb, JSON.stringify(lb))
+assert.equal(lb.site, 'south')
+assert.equal(lb.levels, 2)
+assert.equal(lb.material, 'stone')
+assert.equal(lb.roof, 'spire')
+assert.equal(lb.accent, 'jade')
+assert.equal(lb.element, 'wood')
+assert.equal(lb.bays, 4)
+assert.equal(lb.depth, 3)
+
+assert.equal(localBlueprint('建造“坏<script>”神殿'), null)
+assert.equal(localBlueprint('建造五层神殿'), null)
+
+console.log('PASS blueprint normalization, cost, sites, layout and local text')

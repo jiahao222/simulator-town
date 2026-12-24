@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline';style-src 'unsafe-inline'">
+<title>大陆年记 · 霜湾</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#142f31;color:#25322d;font:16px/1.7 'Microsoft YaHei',sans-serif;--paper:#f6f0df;--ink:#213e39;--faint:#c9b994;--red:#95432b;--serif:'Georgia','STSong','SimSun',serif}button,label{cursor:pointer}button{color:inherit;background:none;border:none;font:inherit}button:focus-visible,select:focus-visible,label:focus-within{outline:2px solid #ca7a37}
+header{padding:19px 4vw;display:flex;gap:12px;align-items:center;color:#f2e9ca}header strong{font:700 23px var(--serif);letter-spacing:4px}header small{color:#c1cfbc;margin-right:auto}header button,label{border:1px solid #779085;font-size:14px;padding:5px 14px;border-radius:2px}header label{position:relative}input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}main{display:grid;grid-template-columns:minmax(240px,26%) 1fr;background:var(--paper);max-width:1320px;margin:0 auto 36px;width:92%;border-radius:4px;box-shadow:0 15px 60px #011a1b88;overflow:hidden}
+aside{padding:25px 0 0;background:linear-gradient(90deg,#eae2cc 92%,#d8ccb1 100%);border-right:1px solid #c1ae86}
+.rail{padding:0 7% 19px;display:flex;justify-content:space-between;align-items:center}
+select{background:transparent;color:var(--ink);font-size:14px;padding:6px;border:1px solid #c6b696}#years{max-height:calc(100vh - 208px);overflow:auto;scrollbar-color:#ad9870 transparent}
+#years button{display:flex;gap:15px;width:100%;text-align:left;align-items:center;padding:14px 7%;border-left:4px solid transparent;line-height:1.45;border-top:1px solid #493b2320}
+#years b{font:18px Georgia;color:#846f4e;flex:none}#years span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#years button.active{background:#f6f0df;border-left-color:var(--red);color:var(--red);font-weight:700}
+article{display:flex;flex-direction:column;min-width:0;min-height:680px;padding:38px clamp(24px,5vw,80px) 24px;background:linear-gradient(90deg,#69502210,transparent 5%)}
+.top,footer,.split,.rail{display:flex;align-items:center;justify-content:space-between;gap:10px}.top{border-bottom:1px solid var(--faint);color:#755f37;padding-bottom:14px;font-size:14px;letter-spacing:1px}
+#stamp{font:italic 17px Georgia;color:#846d44}
+#year{margin:40px 0 8px;font-weight:600;color:var(--red);letter-spacing:5px}
+h1{font:700 clamp(32px,3.9vw,55px)/1.4 var(--serif);margin:0 0 12px;color:var(--ink);letter-spacing:.05em}
+#fact{font:22px/1.9 var(--serif);margin:12px 0 22px}#origin{font-size:13px;color:#786946}
+h2{display:flex;align-items:center;color:var(--red);letter-spacing:.1em;font-size:15px;margin:22px 0 10px;gap:15px}
+h2:after{content:"";height:1px;background:#d2c4a8;flex:1}
+details{border-top:1px solid #856b472e;padding:7px 0}
+summary{cursor:pointer;font-size:15px;padding:4px 0}summary strong{display:inline-block;margin:0 15px 0 5px}summary span{color:#655839;font-size:14px}
+blockquote{margin:12px 0 12px;padding:5px 0 5px 22px;border-left:2px solid #b47e46;font:19px/1.9 var(--serif)}
+p{margin:8px 0}small{font-size:13px;color:#676954}footer{border-top:1px solid var(--faint);padding-top:16px;color:var(--ink)}footer button{padding:6px 12px;background:#223f39;color:white}button:disabled{opacity:.3;cursor:default}#bottom{margin-top:auto;padding-top:26px}#error{color:#ffddba;margin:auto 4vw 1em}#error:empty{display:none}
+@media(max-width:750px){header{flex-wrap:wrap;font-size:14px;gap:8px}header small{display:none}header strong{font-size:19px;letter-spacing:2px;margin-right:auto}header button,label{padding:5px 9px}main{display:block;width:96%}aside{padding-top:12px}.rail{padding:0 18px 9px}#years{display:flex;max-height:none}#years button{min-width:146px;padding:11px 9px;gap:7px;font-size:14px}#years b{font-size:15px}article{min-height:570px;padding:25px 18px 18px}.top{font-size:12px;letter-spacing:0}#year{margin-top:25px}#fact{font-size:20px}#stamp{font-size:14px}summary strong{margin-right:7px}header svg{display:none}}@media print{body{background:white}header,aside,footer{display:none}main{box-shadow:none;display:block}}
+</style></head>
+<body>
+<header><svg width="37" height="42" viewBox="0 0 44 48" fill="none" stroke="#d3b375" stroke-width="2"><path d="M22 2 40 18 22 46 4 18Z M22 3V45M6 18H38M12 29 22 20 32 29M15 12 22 18 29 12"/></svg><strong>大陆年记</strong><small id="world"></small><button id="sample">示例卷</button><label>打开记录<input id="open" type="file" accept=".json" aria-label="打开游戏 JSON 记录"></label></header>
+<p id="error" role="alert"></p>
+<main><aside><div class="rail"><b>年表</b><select id="filter" aria-label="筛选年份"><option value="all">全部年份</option><option value="major">有大事的年份</option><option value="voice">有对话的年份</option></select></div><nav id="years" aria-label="年表"></nav></aside>
+<article><div class="top"><span id="stage"></span><span id="stamp"></span></div>
+<div id="year"></div><h1 id="headline"></h1><div id="fact"></div><span id="origin"></span>
+<section id="quotes"></section><section id="people"></section>
+<div id="bottom"><footer><button id="prev">‹ 上一年</button><small id="number"></small><button id="next">下一年 ›</button></footer></div></article></main>
+<script>
+const example=/*DATA*/null
+const el=id=>document.getElementById(id)
+const node=(tag,text)=>{let n=document.createElement(tag);n.textContent=text;return n}
+let book,rows,all,lines,selected
+function openBook(data,caption){
+ const source=data.annals||data.entries
+ if(!Array.isArray(source)||!source.length||!source.every(x=>Number.isInteger(x?.year)&&Number.isInteger(x.start)&&Number.isInteger(x.end)&&typeof x.fact==='string'))throw Error('这份记录里还没有完整年份。请打开含 annals 的游戏报告。')
+ const voices=(data.stories||[]).flatMap(a=>a.beats||[]).filter(b=>typeof b.line==='string'&&b.line).sort((a,b)=>a.day-b.day)
+ const persons=data.lives?.people||[]
+ if(!Array.isArray(persons)||persons.some(p=>!Array.isArray(p?.years)))throw Error('人物年表格式不正确。')
+ book=data;all=source;lines=voices
+ el('error').textContent=''
+ el('world').textContent=caption+'　·　共 '+all.length+' 年'
+ el('filter').value='all'
+ rebuild(data===example?3:all.at(-1).year)
+}
+function ofYear(x){return lines.filter(b=>b.day>=x.start&&b.day<=x.end)}
+function rebuild(year){
+ const f=el('filter').value
+ rows=all.filter(x=>f==='all'||(f==='major'?x.kind!=='平年':ofYear(x).length))
+ if(!rows.length){el('filter').value='all';rows=all;el('error').textContent='这卷没有相应记录，已显示全部年份。'}
+ else el('error').textContent=''
+ el('years').replaceChildren()
+ rows.forEach((x,i)=>{
+  const button=node('button','')
+  button.append(node('b',String(x.year).padStart(2,'0')),node('span',x.title||x.fact))
+  button.onclick=()=>turn(i)
+  el('years').append(button)
+ })
+ turn(Math.max(0,rows.findIndex(r=>r.year===year)))
+}
+function turn(i){
+ if(i<0||i>=rows.length)return
+ selected=i
+ const x=rows[i],y=x.year
+ const list=el('years').children
+ for(const b of list){b.classList.remove('active');b.removeAttribute('aria-current')}
+ list[i].classList.add('active');list[i].setAttribute('aria-current','true')
+ const nav=el('years')
+ if(nav.clientWidth<nav.scrollWidth)nav.scrollLeft=list[i].offsetLeft-nav.offsetLeft-60
+ else nav.scrollTop=Math.max(0,list[i].offsetTop-nav.offsetTop-nav.clientHeight*.36)
+ el('year').textContent='第 '+y+' 年 · '+x.kind
+ el('stage').textContent=x.stage+'　／　年末 '+x.population+' 人'
+ el('stamp').textContent='Day '+x.start+' — '+x.end
+ const title=x.title||x.kind
+ el('headline').textContent=title
+ el('fact').textContent=x.fact+(/[。？！]$/.test(x.fact)?'':'。')
+ el('origin').textContent=(x.source==='model'?'DeepSeek 摘题':x.source==='cache'?'沿用存题':'本地纪事')+'　·　正文据模拟记录'
+ const q=el('quotes'),p=el('people'),residents=book.lives?.people||[]
+ q.replaceChildren();p.replaceChildren()
+ const voices=ofYear(x)
+ if(voices.length){
+  q.append(node('h2','当年言谈'))
+  for(const b of voices){
+   const name=residents.find(r=>r.id===b.actors?.[0])?.name||b.actors?.[0]||'族人'
+   q.append(node('small','第 '+b.day+' 日　'+name),node('blockquote','“'+b.line+'”'))
+  }
+ }
+ const living=residents.map(r=>[r,(r.years||[]).find(a=>a.year===y)]).filter(([,age])=>age)
+ if(living.length){
+  p.append(node('h2','人物小记'))
+  for(const [r,age] of living){
+   const detail=node('details',''),summary=node('summary','')
+   summary.append(node('strong',r.name),node('span',age.age+' 岁　'+(age.history?.at(-1)||'')))
+   detail.append(summary)
+   for(const item of age.history||[])detail.append(node('p',item))
+   if(age.reflection?.feeling)detail.append(node('blockquote','“'+age.reflection.feeling+'”'))
+   p.append(detail)
+  }
+ }
+ el('number').textContent=(i+1)+' / '+rows.length
+ el('prev').disabled=i===0;el('next').disabled=i===rows.length-1
+}
+el('open').onchange=async event=>{
+ const f=event.target.files[0]
+ if(!f)return
+ try{openBook(JSON.parse((await f.text()).replace(/^\uFEFF/,'')),f.name)}
+ catch(error){el('error').textContent=error instanceof SyntaxError?'无法读取，请选择游戏导出的 JSON 报告。':error.message}
+ event.target.value=''
+}
+el('prev').onclick=()=>turn(selected-1)
+el('next').onclick=()=>turn(selected+1)
+el('sample').onclick=()=>openBook(example,'霜湾 · 种子 71')
+el('filter').onchange=()=>rebuild(rows[selected].year)
+document.addEventListener('keydown',e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')turn(selected+1);if(e.key==='ArrowLeft')turn(selected-1)})
+el('sample').click()
+</script></body></html>

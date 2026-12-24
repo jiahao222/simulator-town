@@ -1,0 +1,24 @@
+// Star field and auroral arc, sampled in direction space to keep both eyes at infinity.
+float3 d = -normalize(Observer);
+float z = d.z;
+float h = exp2(-13.0 * abs(z + .115));
+float u = d.y + .57 * d.x;
+float a = d.x * 2.22 - d.y * 1.64 + d.z * .6;
+float ripples = sin(14 * u + 2 * sin(9 * a)) + .34 * sin(39 * u - a);
+float arcHeight = z + .095 + .17 * sin(2.5 * a + .7) + .024 * ripples;
+float curtain = exp2(-abs(arcHeight) * (arcHeight > 0 ? 11.0 : 52.0));
+float bands = .65 + .14*sin(74*u + 1.2*ripples) + .12*sin(160*u + ripples*2.6) + .09*sin(301*u);
+float3 c = float3(.0033,.007,.016) + float3(.012,.025,.031)*h;
+c += float3(.005,.058,.045)*curtain*bands*saturate(1.05 - u*u*.34);
+c += float3(.018,.01,.002) * exp2(-11 * abs(z + .19)) * saturate(a*.5);
+float3 g = d*33.0;
+float3 p = floor(g);
+float3 rnd = frac(p * float3(.1031, .11369, .13787));
+rnd += dot(rnd, rnd.yzx + 19.19);
+rnd = frac((rnd.xxy+rnd.yzz)*rnd.zyx);
+float3 delta = frac(g) - (.23 + .54 * rnd.yzx);
+float l = length(delta);
+float stars = (1.0-smoothstep(.009, .044 + .029 * rnd.x, l)) * saturate((rnd.x - .56)*3.7);
+float shimmer = exp2(-33*l) * step(.935,rnd.x);
+c += (stars * (.36+.49*rnd.y) + .38 * shimmer) * lerp(float3(.63,.8,1.),float3(1.,.86,.6),rnd.z);
+return c;

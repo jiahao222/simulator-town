@@ -1,0 +1,33 @@
+{
+  "source": "Pi / deepseek-ai/DeepSeek-V4.1-Flash-1214",
+  "plan": {
+    "name": "编筐取水",
+    "why": "苇子现成，编个提腹紧口的筐，能盛能提，先解断水。",
+    "steps": [
+      [
+        "make",
+        "water",
+        {
+          "name": "紧口苇筐",
+          "material": "reed",
+          "profile": [
+            5,
+            7,
+            5,
+            9
+          ],
+          "handle": "loop",
+          "seal": "resin",
+          "tags": [
+            "盛水",
+            "提携",
+            "防漏"
+          ]
+        }
+      ],
+      [
+        "fetch"
+      ]
+    ]
+  }
+}
